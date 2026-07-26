@@ -15,7 +15,7 @@
 
 ## 現在地
 
-**GitHub固定済み／MacinCloud Xcodeビルド前**
+**Xcode 26.5 Build・Analyze合格／MacinCloud対話検証前**
 
 ## 完了
 
@@ -35,12 +35,15 @@
 - リリースブランチ`codex/nomikai-arcade-ios-release`をpush
 - 実装基準コミット`96c1e68e0f1092df993303ba1fb04cb7ddb0b820`を固定
 - MacinCloud取得用タグ`v1.0.0-rc1`を採用
+- GitHub Actions `macos-26`でXcode 26.5 / iOS Simulator SDK 26.5を確認
+- `xcodebuild -list`、Simulator向けClean Build、Analyzeに合格
+- Build error 0件。App Intents未使用を示す無害なwarning 1件のみ
 
 ## 未完了
 
 - Apple DeveloperでExplicit App ID作成・Bundle IDの利用可能性確認
 - App Store Connectアプリ登録とASC App ID記録
-- MacinCloudでXcode Build / Analyze
+- MacinCloudへログインし、GUI Simulatorで起動・操作を確認
 - 署名付きArchive / Validate / Upload
 - iPhone Simulatorと実機での全19ゲーム確認
 - TestFlight内部テスト

@@ -7,7 +7,7 @@
 - [x] iPhone専用を明記
 - [x] 19ゲーム版HTMLを同梱
 - [x] P0・P1が0件というClaude引継ぎを確認
-- [ ] 専用GitHub URLと対象コミットを固定
+- [x] 専用GitHub URLと対象コミットを固定
 - [ ] ユーザーがBundle IDを承認
 
 ## B. Apple識別子
@@ -27,9 +27,9 @@
 - [x] 430 × 932ブラウザQAで主要画面・localStorageを確認
 - [ ] MacinCloudでプロジェクトを開く
 - [ ] Development Teamを設定
-- [ ] `xcodebuild -list`成功
-- [ ] Simulator向けBuild成功
-- [ ] Analyze成功
+- [x] `xcodebuild -list`成功（GitHub Actions / Xcode 26.5）
+- [x] Simulator向けBuild成功（GitHub Actions / iOS Simulator SDK 26.5）
+- [x] Analyze成功（GitHub Actions / Xcode 26.5）
 - [ ] Release Archive成功
 - [ ] Validate App成功
 
