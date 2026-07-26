@@ -15,7 +15,7 @@
 
 ## 現在地
 
-**Codex申請準備中／Xcodeビルド前**
+**GitHub固定済み／MacinCloud Xcodeビルド前**
 
 ## 完了
 
@@ -31,10 +31,13 @@
 - Windows静的検証スクリプトを作成
 - 430 × 932のブラウザQAを実施（主要4ゲーム遷移、4択、localStorage再読込、Consoleエラー0件）
 - App Storeスクリーンショット候補5枚を取得
+- 非公開GitHubリポジトリ`ALLSUNDAY1122/nomikai-arcade-ios`を作成
+- リリースブランチ`codex/nomikai-arcade-ios-release`をpush
+- 実装基準コミット`96c1e68e0f1092df993303ba1fb04cb7ddb0b820`を固定
+- MacinCloud取得用タグ`v1.0.0-rc1`を採用
 
 ## 未完了
 
-- 専用GitHubリポジトリと対象コミットの固定
 - Apple DeveloperでExplicit App ID作成・Bundle IDの利用可能性確認
 - App Store Connectアプリ登録とASC App ID記録
 - MacinCloudでXcode Build / Analyze

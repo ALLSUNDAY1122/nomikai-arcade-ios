@@ -13,3 +13,10 @@
 - `SETUP.md`: Xcode、署名、TestFlightまでの手順
 
 Xcodeプロジェクトの作成手順は `SETUP.md` を参照してください。
+
+## リリース候補
+
+- Repository: `https://github.com/ALLSUNDAY1122/nomikai-arcade-ios`
+- Branch: `codex/nomikai-arcade-ios-release`
+- Tag: `v1.0.0-rc1`
+- Implementation baseline: `96c1e68e0f1092df993303ba1fb04cb7ddb0b820`

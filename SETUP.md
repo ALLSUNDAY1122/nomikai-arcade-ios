@@ -11,9 +11,24 @@
 
 2026年4月28日以降、App Store ConnectへアップロードするiOSアプリは、Xcode 26以降とiOS 26 SDK以降でのビルドが必要です。要件は変更されるため、申請直前にApple公式の「Submitting」ページを再確認してください。
 
-## 1. Macへファイルを移す
+## 1. Macへプロジェクトを取得する
 
-このフォルダを丸ごとMacinCloudへアップロードします。
+専用GitHubリポジトリは非公開です。MacinCloudのTerminalで、GitHub認証後に次を実行します。
+
+```bash
+git clone --branch codex/nomikai-arcade-ios-release --single-branch https://github.com/ALLSUNDAY1122/nomikai-arcade-ios.git
+cd nomikai-arcade-ios
+git checkout v1.0.0-rc1
+git describe --tags --exact-match
+```
+
+最後のコマンドで次が表示されることを確認します。
+
+```text
+v1.0.0-rc1
+```
+
+GitHub認証が難しい場合は、`nomikai-arcade-ios-ready-20260726-v2.zip`をMacinCloudへアップロードして展開する方法でも構いません。
 
 必要ファイル:
 
