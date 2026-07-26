@@ -5,30 +5,22 @@
 ## 必要なもの
 
 - Apple Developer Programに登録済みのApple Account
-- MacinCloudまたは手元のMac
-- Xcode 26以降
+- Codemagicアカウント
+- Codemagicへ登録済みのApp Store Connect API連携
 - iPhone実機（TestFlight確認用）
 
 2026年4月28日以降、App Store ConnectへアップロードするiOSアプリは、Xcode 26以降とiOS 26 SDK以降でのビルドが必要です。要件は変更されるため、申請直前にApple公式の「Submitting」ページを再確認してください。
 
-## 1. Macへプロジェクトを取得する
+## 1. Codemagicへリポジトリを接続する
 
-専用GitHubリポジトリは非公開です。MacinCloudのTerminalで、GitHub認証後に次を実行します。
+専用の非公開GitHubリポジトリをCodemagicへ接続します。
 
-```bash
-git clone --branch codex/nomikai-arcade-ios-release --single-branch https://github.com/ALLSUNDAY1122/nomikai-arcade-ios.git
-cd nomikai-arcade-ios
-git checkout v1.0.0-rc1
-git describe --tags --exact-match
-```
-
-最後のコマンドで次が表示されることを確認します。
-
-```text
-v1.0.0-rc1
-```
-
-GitHub認証が難しい場合は、`nomikai-arcade-ios-ready-20260726-v2.zip`をMacinCloudへアップロードして展開する方法でも構いません。
+1. Codemagicで`ALLSUNDAY1122/nomikai-arcade-ios`を追加します。
+2. Workflow configurationはRepository rootの`codemagic.yaml`を使用します。
+3. Branchは`codex/nomikai-arcade-ios-release`を選択します。
+4. App Store Connect integrationは、仕訳スワイプで利用中の`Codemagic Shiwake Swipe`を使用します。
+5. GitHub AppのRepository accessに`nomikai-arcade-ios`を追加します。GitHubがsudo再認証を求めた場合は、所有者本人が認証を完了します。
+6. Code signing identitiesで、Bundle ID `jp.allsunday1122.nomikaiarcade`のApp Store用プロファイル`Nomikai Arcade App Store`とApple Distribution証明書を取得します。
 
 必要ファイル:
 
@@ -40,13 +32,9 @@ GitHub認証が難しい場合は、`nomikai-arcade-ios-ready-20260726-v2.zip`�
 - `Assets.xcassets`
 - `Fonts`フォルダ内の4つの`.ttf`ファイル
 
-## 2. 用意済みXcodeプロジェクトを開く
+## 2. 用意済みXcodeプロジェクトを確認する
 
-1. `NomikaiArcade.xcodeproj`をXcodeで開きます。
-2. Project Navigatorで`NomikaiArcade` Targetを選びます。
-3. **Signing & Capabilities**で自分のApple Developer Teamを選びます。
-4. Bundle ID候補`jp.allsunday1122.nomikaiarcade`がApple Developer上で利用可能か確認します。
-5. 利用できない場合は、Apple DeveloperとXcodeの両方で同じ一意のBundle IDへ変更し、`RELEASE_STATUS.md`などの記録も更新します。
+`NomikaiArcade.xcodeproj`、共有Scheme `NomikaiArcade`、Bundle ID `jp.allsunday1122.nomikaiarcade`は設定済みです。Codemagicの`xcode-project use-profiles`がApp Store用署名設定を適用します。
 
 ## 3. Resourcesを確認する
 
@@ -85,10 +73,9 @@ Target > Signing & Capabilities:
 
 カメラ、マイク、位置情報は使用しないため、対応するUsage Descriptionは不要です。
 
-## 5. Simulatorで確認する
+## 5. CIとSimulatorで確認する
 
-1. iPhone Simulatorを選択してRunします。
-2. 最低限、次を確認します。
+GitHub ActionsのXcode 26.5でSimulator BuildとAnalyzeに合格済みです。TestFlight配信後、iPhone実機で最低限次を確認します。
    - ホーム画面が崩れず表示される
    - 19ゲームをそれぞれ開始できる
    - タップ、長押し、スワイプ、シェイク系の代替操作が成立する
@@ -111,13 +98,14 @@ Web Audio、長押し、連続タップ、端末シェイクはSimulatorだけ�
 - アプリを終了・再起動した後の`localStorage`
 - アプリ更新後の`localStorage`（TestFlightで旧ビルドから更新）
 
-## 7. ArchiveとTestFlight
+## 7. CodemagicとTestFlight
 
-1. Schemeの実行先を **Any iOS Device (arm64)** に変更します。
-2. **Product > Archive** を実行します。
-3. Organizerで **Distribute App > App Store Connect > Upload** を選択します。
-4. App Store Connectでビルド処理が完了したら、まず内部TestFlightへ追加します。
-5. 実機確認後に外部テスターまたは審査提出へ進みます。
+1. Codemagicで`ios-native` Workflowを実行します。
+2. `xcode-project use-profiles`でApp Store用署名を適用します。
+3. `xcode-project build-ipa`で署名付きIPAを作成します。
+4. 成功したIPAをApp Store Connectへ自動送信します。
+5. Appleの処理完了後、まず内部TestFlightへ追加します。
+6. 実機確認後に審査提出へ進みます。
 
 ## App Store申請前の注意
 

@@ -8,15 +8,15 @@
 - [x] 19ゲーム版HTMLを同梱
 - [x] P0・P1が0件というClaude引継ぎを確認
 - [x] 専用GitHub URLと対象コミットを固定
-- [ ] ユーザーがBundle IDを承認
+- [x] ユーザーが申請を指示し、Bundle IDを固定
 
 ## B. Apple識別子
 
-- [ ] Explicit App IDを作成または確認
-- [ ] Bundle ID `jp.allsunday1122.nomikaiarcade`の利用可能性を確認
-- [ ] App Store Connectにアプリを作成
-- [ ] ASC App IDを記録
-- [ ] Notion、GitHub、App Store ConnectのVersionを一致
+- [x] Explicit App IDを作成または確認
+- [x] Bundle ID `jp.allsunday1122.nomikaiarcade`の利用可能性を確認
+- [x] App Store Connectにアプリを作成
+- [x] ASC App ID `6794847479`を記録
+- [x] Notion、GitHub、App Store ConnectのVersionを一致
 
 ## C. Xcode
 
@@ -25,17 +25,19 @@
 - [x] iPhone専用・縦向き・iOS 16.0を設定
 - [x] Windows静的リリース検証に合格
 - [x] 430 × 932ブラウザQAで主要画面・localStorageを確認
-- [ ] MacinCloudでプロジェクトを開く
-- [ ] Development Teamを設定
+- [x] Codemagic申請設定を追加
+- [x] Apple DeveloperでApp Store配布プロファイルを生成
+- [ ] GitHubでCodemagicに`nomikai-arcade-ios`へのアクセスを追加
+- [ ] CodemagicでApp Store用署名ファイルを取得
 - [x] `xcodebuild -list`成功（GitHub Actions / Xcode 26.5）
 - [x] Simulator向けBuild成功（GitHub Actions / iOS Simulator SDK 26.5）
 - [x] Analyze成功（GitHub Actions / Xcode 26.5）
-- [ ] Release Archive成功
-- [ ] Validate App成功
+- [ ] 署名付きIPA生成成功
+- [ ] App Store Connect Upload成功
 
 ## D. 内部TestFlight
 
-- [ ] ArchiveをApp Store ConnectへUpload
+- [ ] CodemagicからApp Store ConnectへUpload
 - [ ] Appleのビルド処理完了
 - [ ] 輸出コンプライアンス回答
 - [ ] 内部テストグループへBuildを割り当て
@@ -54,10 +56,11 @@
 - [x] サポート／プライバシーサイトの所有者限定プレビュー
 - [x] サポートURL公開
 - [x] プライバシーポリシーURL公開
-- [ ] iPhoneスクリーンショット
-- [ ] カテゴリ決定
-- [ ] 年齢区分アンケート回答
-- [ ] 価格・配信地域決定
+- [x] iPhoneスクリーンショット3枚を登録（1242 × 2688）
+- [x] カテゴリ決定（ゲーム／カジュアル・ファミリー、エンターテインメント）
+- [x] 年齢区分アンケート回答（18+、韓国19+）
+- [x] 価格・配信地域決定（無料／全175か国・地域）
+- [x] プライバシー回答「データの収集なし」を公開
 - [ ] DSA、電話番号、契約、税務、銀行状態確認
 
 ## F. 人間承認ゲート

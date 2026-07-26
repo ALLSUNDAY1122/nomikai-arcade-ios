@@ -11,11 +11,11 @@
 - Bundle ID：`jp.allsunday1122.nomikaiarcade`
 - 対応：iPhone専用・縦画面
 - Minimum Deployment：iOS 16.0
-- 配布方法：Xcode Archive / App Store Connect
+- 配布方法：Codemagic署名付きIPA / App Store Connect / TestFlight
 
 ## 現在地
 
-**Xcode 26.5合格・申請URL公開済み／App Store Connectログイン待ち**
+**Apple申請情報・配布プロファイル設定済み／Codemagicリポジトリアクセス認証待ち**
 
 ## 完了
 
@@ -34,29 +34,40 @@
 - 非公開GitHubリポジトリ`ALLSUNDAY1122/nomikai-arcade-ios`を作成
 - リリースブランチ`codex/nomikai-arcade-ios-release`をpush
 - 実装基準コミット`96c1e68e0f1092df993303ba1fb04cb7ddb0b820`を固定
-- MacinCloud取得用タグ`v1.0.0-rc1`を採用
+- リリース候補タグ`v1.0.0-rc1`を採用
 - GitHub Actions `macos-26`でXcode 26.5 / iOS Simulator SDK 26.5を確認
 - `xcodebuild -list`、Simulator向けClean Build、Analyzeに合格
 - Build error 0件。App Intents未使用を示す無害なwarning 1件のみ
 - サポート／プライバシーサイトを作成し、所有者限定プレビューを配信
 - サポートサイトのビルドとサーバーレンダリングテスト2件に合格
 - サポート／プライバシーサイトを一般公開し、認証なしのHTTP 200を確認
+- Apple DeveloperでExplicit App ID `jp.allsunday1122.nomikaiarcade`を作成
+- App Store Connectに「呑み処アーケード」をVersion 1.0.0で作成
+- App Store Connect ID `6794847479`を固定
+- Codemagic用の純正iOS署名・TestFlight設定を追加
+- App Store Connectの説明、キーワード、サポートURL、カテゴリ、年齢区分を保存
+- App Store Connectのプライバシー回答「データの収集なし」を公開
+- 価格を無料、配信状況を全175か国・地域に設定
+- App Store用スクリーンショット3枚を1242 × 2688で登録
+- App Store配布プロファイル`Nomikai Arcade App Store`を生成（有効期限：2027-07-26）
 
 ## 未完了
 
-- Apple DeveloperでExplicit App ID作成・Bundle IDの利用可能性確認
-- App Store Connectアプリ登録とASC App ID記録
-- MacinCloudへログインし、GUI Simulatorで起動・操作を確認
-- 署名付きArchive / Validate / Upload
+- GitHubの再認証後、Codemagicに非公開リポジトリへのアクセスを追加
+- Codemagicで作成済みApp Store用プロビジョニングプロファイルを取得
+- Codemagicで署名付きIPAを作成しTestFlightへUpload
 - iPhone Simulatorと実機での全19ゲーム確認
 - TestFlight内部テスト
-- 実機からのApp Storeスクリーンショット取得
+- 現在のブラウザQA画像を実機スクリーンショットへ差し替えるか最終判断
 - 公開サイトへ掲載する問い合わせ先を最終決定
-- 価格・配信地域・年齢区分の人間による最終決定
+- App Review連絡先の電話番号入力
+- EU配信を行う場合のDSAトレーダー状態確認
 - 人間の承認後の審査提出
 
 ## 既知の確認事項
 
-- `jp.allsunday1122.nomikaiarcade`は既存命名規則に合わせた候補。Apple Developer上で利用可能性を確認するまで最終確定ではない。
+- `jp.allsunday1122.nomikaiarcade`はApple DeveloperでExplicit App IDとして登録済み。
+- 年齢区分の算出結果は、多くの地域で18+、韓国で19+、旧OS向けグローバル表示で17+。
+- Codemagicの既存GitHub連携は現在`shiwake-swipe-ios`のみ参照可能。`nomikai-arcade-ios`追加にはGitHubのsudo再認証が必要。
 - シェイク、Web Audio、長押し、Safe Area、アプリ更新後の`localStorage`は実機確認が必要。
 - 飲酒を強制しない説明と、ノンアルコール飲料でも遊べる旨を掲載情報へ明記する。

@@ -1,0 +1,38 @@
+workflows:
+  ios-native:
+    name: 呑み処アーケード iOS TestFlight
+    max_build_duration: 30
+    instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: Codemagic Shiwake Swipe
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: jp.allsunday1122.nomikaiarcade
+      vars:
+        BUNDLE_ID: "jp.allsunday1122.nomikaiarcade"
+        APP_STORE_APPLE_ID: "6794847479"
+        XCODE_PROJECT: "NomikaiArcade.xcodeproj"
+        XCODE_SCHEME: "NomikaiArcade"
+      xcode: latest
+    scripts:
+      - name: Verify Xcode project
+        script: |
+          xcodebuild -list \
+            -project "$CM_BUILD_DIR/$XCODE_PROJECT"
+      - name: Apply App Store signing profile
+        script: |
+          xcode-project use-profiles
+      - name: Build signed IPA
+        script: |
+          xcode-project build-ipa \
+            --project "$CM_BUILD_DIR/$XCODE_PROJECT" \
+            --scheme "$XCODE_SCHEME"
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
+        submit_to_app_store: false
