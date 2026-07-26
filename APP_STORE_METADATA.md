@@ -61,9 +61,9 @@ BGMと効果音は個別に切り替え可能。プレイヤー名、戦績、�
 
 ## URL
 
-- サポートURL候補（所有者限定プレビュー）：`https://nomikai-arcade-support.bon110159.chatgpt.site/`
-- プライバシーポリシーURL候補（所有者限定プレビュー）：`https://nomikai-arcade-support.bon110159.chatgpt.site/privacy`
-- 一般公開：問い合わせ先の決定とユーザー承認後に実施
+- サポートURL：`https://nomikai-arcade-support.bon110159.chatgpt.site/`
+- プライバシーポリシーURL：`https://nomikai-arcade-support.bon110159.chatgpt.site/privacy`
+- 公開確認：認証なしのHTTP 200を確認済み
 - マーケティングURL：任意・未設定
 
 ## 審査回答の方針
