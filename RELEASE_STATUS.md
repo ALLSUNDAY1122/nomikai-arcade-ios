@@ -1,0 +1,53 @@
+# Release Status
+
+更新日：2026-07-26
+
+## 固定情報
+
+- アプリ名：呑み処アーケード
+- 技術：SwiftUI + WKWebView
+- Version：1.0.0
+- Build：1
+- Bundle ID：`jp.allsunday1122.nomikaiarcade`
+- 対応：iPhone専用・縦画面
+- Minimum Deployment：iOS 16.0
+- 配布方法：Xcode Archive / App Store Connect
+
+## 現在地
+
+**Codex申請準備中／Xcodeビルド前**
+
+## 完了
+
+- 19ゲーム版HTMLをリリース候補として固定
+- SwiftUI / WKWebViewラッパー作成
+- 永続型`WKWebsiteDataStore`と固定ファイルパスによる`localStorage`対応
+- Xcodeプロジェクトと共有Schemeを作成
+- 1024px App Storeアイコンを作成
+- Privacy Manifestを作成
+- Google Fontsをローカル同梱し、通常動作時の外部通信を削除
+- App Store掲載文案、プライバシー方針、審査メモを作成
+- TestFlight受入チェックリストを作成
+- Windows静的検証スクリプトを作成
+- 430 × 932のブラウザQAを実施（主要4ゲーム遷移、4択、localStorage再読込、Consoleエラー0件）
+- App Storeスクリーンショット候補5枚を取得
+
+## 未完了
+
+- 専用GitHubリポジトリと対象コミットの固定
+- Apple DeveloperでExplicit App ID作成・Bundle IDの利用可能性確認
+- App Store Connectアプリ登録とASC App ID記録
+- MacinCloudでXcode Build / Analyze
+- 署名付きArchive / Validate / Upload
+- iPhone Simulatorと実機での全19ゲーム確認
+- TestFlight内部テスト
+- 実機からのApp Storeスクリーンショット取得
+- サポートURLとプライバシーポリシーURLの公開
+- 価格・配信地域・年齢区分の人間による最終決定
+- 人間の承認後の審査提出
+
+## 既知の確認事項
+
+- `jp.allsunday1122.nomikaiarcade`は既存命名規則に合わせた候補。Apple Developer上で利用可能性を確認するまで最終確定ではない。
+- シェイク、Web Audio、長押し、Safe Area、アプリ更新後の`localStorage`は実機確認が必要。
+- 飲酒を強制しない説明と、ノンアルコール飲料でも遊べる旨を掲載情報へ明記する。
