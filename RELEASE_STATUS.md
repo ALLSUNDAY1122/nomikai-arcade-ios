@@ -38,6 +38,8 @@
 - GitHub Actions `macos-26`でXcode 26.5 / iOS Simulator SDK 26.5を確認
 - `xcodebuild -list`、Simulator向けClean Build、Analyzeに合格
 - Build error 0件。App Intents未使用を示す無害なwarning 1件のみ
+- サポート／プライバシーサイトを作成し、所有者限定プレビューを配信
+- サポートサイトのビルドとサーバーレンダリングテスト2件に合格
 
 ## 未完了
 
@@ -48,7 +50,7 @@
 - iPhone Simulatorと実機での全19ゲーム確認
 - TestFlight内部テスト
 - 実機からのApp Storeスクリーンショット取得
-- サポートURLとプライバシーポリシーURLの公開
+- 問い合わせ先を決定し、サポートURLとプライバシーポリシーURLを一般公開
 - 価格・配信地域・年齢区分の人間による最終決定
 - 人間の承認後の審査提出
 
