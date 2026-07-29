@@ -87,7 +87,7 @@ if (Test-Path -LiteralPath $pbxprojPath) {
     $pbxproj = [System.IO.File]::ReadAllText($pbxprojPath, [System.Text.Encoding]::UTF8)
     Assert-True ($pbxproj -match 'PRODUCT_BUNDLE_IDENTIFIER = jp\.allsunday1122\.nomikaiarcade;') 'Bundle ID mismatch'
     Assert-True ($pbxproj -match 'MARKETING_VERSION = 1\.0\.0;') 'Version mismatch'
-    Assert-True ($pbxproj -match 'CURRENT_PROJECT_VERSION = 2;') 'Build number mismatch'
+    Assert-True ($pbxproj -match 'CURRENT_PROJECT_VERSION = 3;') 'Build number mismatch'
     Assert-True ($pbxproj.Contains("INFOPLIST_KEY_CFBundleDisplayName = `"$expectedTitle`";")) 'Display name mismatch'
     Assert-True ($pbxproj -match 'TARGETED_DEVICE_FAMILY = 1;') 'Target must be iPhone-only'
 }

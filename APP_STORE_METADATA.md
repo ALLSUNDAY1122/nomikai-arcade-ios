@@ -6,7 +6,7 @@
 - サブタイトル：1台で遊ぶ対戦ゲーム20選
 - Bundle ID：`jp.allsunday1122.nomikaiarcade`
 - App Store Connect ID：`6794847479`
-- Version / Build：1.0.0 / 2
+- Version / Build：1.0.0 / 3
 - 主カテゴリ：ゲーム
 - ゲームサブカテゴリ：カジュアル、ファミリー
 - 副カテゴリ：エンターテインメント

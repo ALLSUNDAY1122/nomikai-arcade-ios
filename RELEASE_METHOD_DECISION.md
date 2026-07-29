@@ -2,7 +2,7 @@
 
 - アプリ：リレーアーケード
 - 技術：SwiftUI + WKWebView（純正iOS）
-- Version / Build：1.0.0 / 2
+- Version / Build：1.0.0 / 3
 - Bundle ID：`jp.allsunday1122.nomikaiarcade`
 - 対応端末：iPhone専用
 - 最低OS：iOS 16.0
@@ -26,8 +26,8 @@ Notionの標準はExpo／React Nativeアプリに対するEAS Build + EAS Submit
 - 署名付きIPA：Codemagicで生成後に記録
 - Build 1 Upload結果：成功
 - Build 1 App Review結果：Guideline 4.3(b)で却下
-- Build 2：一般向け再設計版として再アップロード予定
+- Build 3：一般向け再設計版として再アップロード予定
 
-## Build 2の経路
+## Build 3の経路
 
-既存のCodemagic GitHub連携、App Store Connect API連携、配布プロファイルを再利用し、`codex/party-arcade-resubmission`の`ios-native` WorkflowからBuild 2を作成する。
+既存のCodemagic GitHub連携、App Store Connect API連携、配布プロファイルを再利用し、`codex/party-arcade-resubmission`の`ios-native` WorkflowからBuild 3を作成する。

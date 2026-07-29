@@ -7,7 +7,7 @@
 - アプリ名：リレーアーケード
 - 技術：SwiftUI + WKWebView
 - Version：1.0.0
-- Build：2
+- Build：3
 - Bundle ID：`jp.allsunday1122.nomikaiarcade`
 - 対応：iPhone専用・縦画面
 - Minimum Deployment：iOS 16.0
@@ -15,7 +15,7 @@
 
 ## 現在地
 
-**Guideline 4.3(b)却下対応中／一般向け再設計とビルド2準備**
+**Guideline 4.3(b)却下対応中／一般向け再設計とビルド3準備**
 
 ## 完了
 
@@ -26,7 +26,7 @@
 - 「お通し・サラダ・一品料理・名物・〆」によるゲームの重さ分類を追加
 - 最後専用の秘密投票ゲーム「〆にどうぞ」と結果共有を追加
 - App Storeアイコンをスマホ、ゲームボタン、リレー矢印の一般向けデザインへ変更
-- App Store掲載情報、審査メモ、プライバシーポリシーをビルド2向けに改訂
+- App Store掲載情報、審査メモ、プライバシーポリシーをビルド3向けに改訂
 - SwiftUI / WKWebViewラッパー作成
 - 永続型`WKWebsiteDataStore`と固定ファイルパスによる`localStorage`対応
 - Xcodeプロジェクトと共有Schemeを作成
@@ -61,7 +61,7 @@
 ## 再審査前の未完了
 
 - 再審査ブランチをGitHubへpush
-- CodemagicでBuild 2を作成しApp Store ConnectへUpload
+- CodemagicでBuild 3を作成しApp Store ConnectへUpload
 - 新名称と新UIでApp Storeスクリーンショットを撮り直す
 - App Store Connectの名前、説明、キーワード、年齢区分、審査メモを更新
 - サポート／プライバシーサイトを新名称と一般向け内容へ更新
@@ -79,6 +79,6 @@
 
 - `jp.allsunday1122.nomikaiarcade`はApple DeveloperでExplicit App IDとして登録済み。
 - 年齢区分の算出結果は、多くの地域で18+、韓国で19+、旧OS向けグローバル表示で17+。
-- Codemagicの既存GitHub連携へ`nomikai-arcade-ios`を追加済み。Build 2でも同じ連携と署名設定を再利用する。
+- Codemagicの既存GitHub連携へ`nomikai-arcade-ios`を追加済み。Build 3でも同じ連携と署名設定を再利用する。
 - シェイク、Web Audio、長押し、Safe Area、アプリ更新後の`localStorage`は実機確認が必要。
-- Build 1はGuideline 4.3(b)（飲酒ゲーム）で却下。Build 2は飲酒要素を完全に削除し、リレーカップを追加した再設計版。
+- Build 1はGuideline 4.3(b)（飲酒ゲーム）で却下。Build 3は飲酒要素を完全に削除し、リレーカップを追加した再設計版。

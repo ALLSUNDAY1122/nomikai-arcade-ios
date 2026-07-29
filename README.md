@@ -19,5 +19,5 @@ Xcodeプロジェクトの作成手順は `SETUP.md` を参照してください
 
 - Repository: `https://github.com/ALLSUNDAY1122/nomikai-arcade-ios`
 - Branch: `codex/party-arcade-resubmission`
-- Version / Build: `1.0.0 / 2`
+- Version / Build: `1.0.0 / 3`
 - Xcode CI: `https://github.com/ALLSUNDAY1122/nomikai-arcade-ios/actions/runs/30201673162`

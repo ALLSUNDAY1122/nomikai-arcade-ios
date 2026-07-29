@@ -3,7 +3,7 @@
 ## A. リリース候補
 
 - [x] アプリ名を再設計：リレーアーケード
-- [x] Version / Buildを固定：1.0.0 / 2
+- [x] Version / Buildを固定：1.0.0 / 3
 - [x] iPhone専用を明記
 - [x] 20ゲーム版HTMLを同梱
 - [x] 3・5・7ラウンドのリレーカップを追加
@@ -36,7 +36,7 @@
 - [x] Simulator向けBuild成功（GitHub Actions / iOS Simulator SDK 26.5）
 - [x] Analyze成功（GitHub Actions / Xcode 26.5）
 - [x] Build 1の署名付きIPA生成・App Store Connect Upload成功
-- [ ] Build 2の署名付きIPA生成・App Store Connect Upload成功
+- [ ] Build 3の署名付きIPA生成・App Store Connect Upload成功
 
 ## D. 内部TestFlight
 
