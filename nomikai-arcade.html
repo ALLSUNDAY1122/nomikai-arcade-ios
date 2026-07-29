@@ -1004,7 +1004,23 @@ function turnBadge(name, suffix){
 }
 
 /* =============== 結果演出 =============== */
-const LOSE_WORDS = ['今日の主役はキミだ。','神様は見ていた。','ナイスチャレンジ。','これも勝負の面白さ。','次は勝てる。たぶん。','リベンジの準備はできている。'];
+const LOSE_WORDS = [
+  'はい、今日の名場面いただきました。',
+  '神様、ちゃんと見てました。',
+  'その自信、どこで売ってた?',
+  '負け方だけは満点。',
+  '次は勝てる。根拠はない。',
+  '拍手。いまのは見事なやらかし。',
+  '大丈夫。全員しっかり覚えてる。',
+  '勝負勘、本日お休みです。'
+];
+const HOME_TAUNTS = [
+  '友情は壊しません。ちょっと試すだけです。',
+  '勝つ準備より、言い訳の準備はできた?',
+  '実力・運・空気読み。足りないものが全部バレます。',
+  '本日も、負けず嫌いだけ元気に営業中。',
+  '笑う側で終わるか、笑われる側に回るか。'
+];
 function announceResult({title='結果発表', body='', sub='', stamp='挑', color='var(--red)', losers=[], celebrate=false, outMode=false}){
   losers.forEach(n => { tally[n] = (tally[n]||0) + 1; }); saveState();
   overlay.innerHTML = `<div class="drumwrap"><div class="drum disp">結 果 発 表</div><div class="drum-dots">● ● ●</div></div>`;
@@ -1127,10 +1143,10 @@ function renderRelayFinal(){
 /* =============== ホーム =============== */
 function renderHome(){
   const courses = [
-    {name:'お通し', copy:'まずは軽く。すぐ始まる小さな4品', color:'#f2b33d', games:['reflex','cups','shake','timing']},
-    {name:'サラダ', copy:'場をほぐす、さっぱり遊べる4品', color:'#4ecb71', games:['simon','quiz','count30','warikan']},
-    {name:'一品料理', copy:'ほどよく熱が入る、遊びごたえの5品', color:'#5a8ff2', games:['assoc','bomb','roulette','telepathy','wolf']},
-    {name:'名物', copy:'今夜の主役。じっくり濃いめの6品', color:'#f27ba9', games:['race','king','twister','vote','couple','truth']}
+    {name:'お通し', copy:'まだ余裕ぶれる人向け。サクッと4品', color:'#f2b33d', games:['reflex','cups','shake','timing']},
+    {name:'サラダ', copy:'笑ってごまかせるのはここまで。4品', color:'#4ecb71', games:['simon','quiz','count30','warikan']},
+    {name:'一品料理', copy:'実力と性格、そろそろバレる5品', color:'#5a8ff2', games:['assoc','bomb','roulette','telepathy','wolf']},
+    {name:'名物', copy:'友情の耐久試験。じっくり濃いめの6品', color:'#f27ba9', games:['race','king','twister','vote','couple','truth']}
   ];
   const courseOf = id => courses.find(c => c.games.includes(id));
   const fuda = id => {
@@ -1158,9 +1174,10 @@ function renderHome(){
     <div style="text-align:center;padding-top:24px;filter:drop-shadow(0 0 22px rgba(90,143,242,.45))">${IC.panels(78)}</div>
     <h1 class="site-title">リレーアーケード</h1>
     <div class="site-sub">— 1台を回して遊ぶ 20の対戦＆トークゲーム —</div>
+    <div class="site-sub" style="color:var(--gold);font-weight:900;margin-top:-8px">${pick(HOME_TAUNTS)}</div>
     <div class="cup-hero">
       <h3>${IC.medal(22,1)} リレーカップ</h3>
-      <p>ランダムに選ばれたゲームを順番にプレイ。ラウンドごとの勝者を記録して、総合チャンピオンを決めよう。</p>
+      <p>ランダムでゲームを連投。勝者は3点、言い訳は0点。最後に一番調子に乗れる人を決めます。</p>
       ${relayCup ? `
         <button class="big-btn gold" onclick="SFX.tap();renderRelayCup()">進行中の大会を再開（${relayCup.index}/${relayCup.rounds}）</button>
       ` : `
@@ -1171,9 +1188,9 @@ function renderHome(){
         </div>
       `}
     </div>
-    <button class="big-btn gold" id="omakase" style="margin-bottom:18px" onclick="omakasePick()">${IC.dice(18)} おまかせで1本(ランダム)</button>
+    <button class="big-btn gold" id="omakase" style="margin-bottom:18px" onclick="omakasePick()">${IC.dice(18)} 店主に丸投げ(文句なし)</button>
     <div class="panel">
-      <h3>${IC.users(15)} プレイヤー設定(人数と名前)</h3>
+      <h3>${IC.users(15)} 本日の挑戦者(匿名は逃げ)</h3>
       <div class="count-row">
         ${[2,3,4].map(n=>`<button class="count-btn ${n===playerCount?'on':''}" onclick="SFX.tap();setCount(${n})">${n}人</button>`).join('')}
       </div>
@@ -1185,12 +1202,12 @@ function renderHome(){
     </div>
     ${hasTally ? `
     <div class="panel">
-      <h3>${IC.medal(15,1)} チャレンジ記録</h3>
+      <h3>${IC.medal(15,1)} 本日のやらかし番付</h3>
       ${names.slice().sort((a,b)=>(tally[b]||0)-(tally[a]||0)).map(n=>`
         <div class="tally-row"><span>${avatarOf(n)} ${esc(n)}</span><span class="beers">${IC.burst(14).repeat(Math.min(tally[n]||0,8))}<b> ${tally[n]||0}</b></span></div>`).join('')}
-      <button class="mini-btn" onclick="SFX.tap();resetTally()">記録をリセット</button>
+      <button class="mini-btn" onclick="SFX.tap();resetTally()">黒歴史を水に流す</button>
     </div>` : ''}
-    <div class="section-label">${IC.tokkuri(18)} <b>本日のお品書き</b>(軽い順にどうぞ)</div>
+    <div class="section-label">${IC.tokkuri(18)} <b>本日のお品書き</b>(覚悟ができた卓からどうぞ)</div>
     ${courses.map(c=>`
       <div class="section-label course-label" style="--course-color:${c.color}">
         ${IC.sparkle(18)}
@@ -1200,15 +1217,15 @@ function renderHome(){
     `).join('')}
     <div class="section-label course-label" style="--course-color:var(--gold)">
       ${IC.lantern(18)}
-      <span class="course-copy"><b>〆</b><small>最後に一度だけ。今夜の思い出を一枚に</small></span>
+      <span class="course-copy"><b>〆</b><small>誰が目立ち、何がウケたか。逃げずに決着</small></span>
     </div>
     <div class="shime-hero">
       <h3>${IC.lantern(23)} 〆にどうぞ</h3>
-      <p>全員で「盛り上げ役」と「今夜の一皿」を匿名投票。遊んだ記録と一緒に、今夜だけの結果を残します。</p>
-      <button class="big-btn gold" onclick="SFX.tap();openGame('shime')">${sessionGames.length ? `今夜を〆る（${sessionGames.length}ゲーム）` : '最後に遊ぶ'}</button>
+      <p>楽しかっただけで帰れると思った? 全員でこっそり査定して、今夜いちばん爪痕を残した人を決めます。</p>
+      <button class="big-btn gold" onclick="SFX.tap();openGame('shime')">${sessionGames.length ? `そろそろ白黒つける（${sessionGames.length}ゲーム）` : '帰る前に決着をつける'}</button>
       ${sessionGames.length ? `<button class="mini-btn" style="position:relative;z-index:1" onclick="SFX.tap();startNewGathering()">新しい会に切り替える</button>` : ''}
     </div>
-    <div class="site-sub" style="margin-top:26px;line-height:2">年齢を問わず楽しめるローカルパーティーゲームです。<br>無理な指令はいつでもパスできます。</div>`;
+    <div class="site-sub" style="margin-top:26px;line-height:2">勝っても負けても恨みっこなし。<br>無理な指令は華麗にパス。そこは煽りません。</div>`;
 }
 function setCount(n){ playerCount = n; saveState(); renderHome(); }
 function resetTally(){ for(const k in tally) delete tally[k]; saveState(); renderHome(); }
@@ -1390,7 +1407,7 @@ const GAMES = {};
 
 /* ---- 1. 瞬間タップバトル ---- */
 GAMES.reflex = {
-  name:'瞬間タップバトル', desc:'画面が緑になったら即タップ。フェイントに惑わされるな', icon:IC.bolt(26), time:'約2分', np:'2〜4人', heat:2,
+  name:'瞬間タップバトル', desc:'緑で即タップ。フライングした瞬間、全員にバレる', icon:IC.bolt(26), time:'約2分', np:'2〜4人', heat:2,
   grade(ms){ return ms < 230 ? '神速!!' : ms < 310 ? 'いい反射!' : ms < 420 ? 'まずまず' : ms >= 1500 ? 'フライング…' : '酔いが回ってる?'; },
   start(){
     const P = players();
@@ -1455,7 +1472,7 @@ GAMES.reflex = {
             `<div class="row ${r.name===worst.name?'loser':''}"><span><span class="medal">${medals[Math.min(rank,3)]}</span>${avatarOf(r.name)} ${esc(r.name)}</span><span>${r.ms} ms</span></div>`);
         }, 350*i);
       });
-      later(() => announceResult({body:`最下位は ${esc(worst.name)}!\n(${worst.ms} ms)`, losers:[worst.name]}), 350*sorted.length + 600);
+      later(() => announceResult({body:`反射神経、本日品切れ\n${esc(worst.name)}!\n(${worst.ms} ms)`, losers:[worst.name]}), 350*sorted.length + 600);
     };
     intro();
   }
@@ -1463,7 +1480,7 @@ GAMES.reflex = {
 
 /* ---- 2. 数字クライシス ---- */
 GAMES.bomb = {
-  name:'数字クライシス', desc:'好きなマスを選んで開けろ。爆弾の数は自分たちで選べ', icon:IC.bomb(26), time:'約2分', np:'2〜4人', heat:3,
+  name:'数字クライシス', desc:'25マスに爆弾。選んだ勇気がただの無謀か試される', icon:IC.bomb(26), time:'約2分', np:'2〜4人', heat:3,
   bombs: 3,
   start(){
     const P = players();
@@ -1585,7 +1602,7 @@ GAMES.bomb = {
 
 /* ---- 3. お題連想バトル ---- */
 GAMES.assoc = {
-  name:'お題連想バトル', desc:'お題に交代で即答。制限時間はどんどん短くなる', icon:IC.chat(26), time:'約2分', np:'2〜4人', heat:3,
+  name:'お題連想バトル', desc:'即答リレー。語彙が尽きた人の沈黙だけが響く', icon:IC.chat(26), time:'約2分', np:'2〜4人', heat:3,
   start(){
     const P = players();
     const topic = pick(TOPICS);
@@ -1631,7 +1648,7 @@ GAMES.assoc = {
       $('#giveup').onclick = () => { clearInterval(iv); lose(); };
       const lose = () => {
         SFX.buzzr(); flash('rgba(232,80,58,.45)');
-        announceResult({body:`${esc(P[turn])} が答えられず!\nお題「${esc(topic)}」\nリレー ${combo} 回・最終制限 ${base.toFixed(1)} 秒`, losers:[P[turn]], stamp:'詰'});
+        announceResult({body:`語彙が先に帰宅したのは\n${esc(P[turn])}!\nお題「${esc(topic)}」\nリレー ${combo} 回・最終制限 ${base.toFixed(1)} 秒`, losers:[P[turn]], stamp:'詰'});
       };
     };
   }
@@ -1639,7 +1656,7 @@ GAMES.assoc = {
 
 /* ---- 4. ミステリーカプセル ---- */
 GAMES.cups = {
-  name:'ミステリーカプセル', desc:'8個から運命の1個を選ぶ。ボーナススターも眠る', icon:IC.tokkuri(26), time:'約1分', np:'2〜4人', heat:3,
+  name:'ミステリーカプセル', desc:'8個に1個のジョーカー。運がない人はだいたい顔に出る', icon:IC.tokkuri(26), time:'約1分', np:'2〜4人', heat:3,
   start(){
     const P = players();
     frame(this.name, `
@@ -1682,7 +1699,7 @@ GAMES.cups = {
             SFX.boom(); shake(); flash('rgba(232,80,58,.55)');
             const r = c.getBoundingClientRect();
             FX.burst(r.left + r.width/2, r.top + r.height/2, ['#e8503a','#f2b33d','#fff']);
-            later(() => announceResult({body:`${esc(name)} がジョーカーを引いた!\nドキドキの一発勝負!`, losers:[name], stamp:'当'}), 650);
+            later(() => announceResult({body:`ジョーカーに選ばれし不運\n${esc(name)}!\nその顔、引く前から怪しかった`, losers:[name], stamp:'当'}), 650);
             return;
           }
           if(i === kin){
@@ -1725,7 +1742,7 @@ GAMES.cups = {
 
 /* ---- 5. 光の記憶 ---- */
 GAMES.simon = {
-  name:'光の記憶', desc:'光る順番を覚えて再現。到達レベルで競う', icon:IC.panels(26), time:'約3分', np:'2〜4人', heat:2,
+  name:'光の記憶', desc:'光を覚えろ。「見てた」は言い訳にならない', icon:IC.panels(26), time:'約3分', np:'2〜4人', heat:2,
   start(){
     const P = players();
     frame(this.name, `
@@ -1794,14 +1811,14 @@ GAMES.simon = {
         </div>
         <button class="big-btn" onclick="SFX.tap();openGame('simon')">もう一回</button>
         <button class="big-btn ghost" onclick="SFX.tap();goHome()">メニューへ</button>`);
-      announceResult({body:`${losers.map(esc).join(' と ')} が最下位!\n(レベル ${min} で脱落)`, losers, stamp:'忘'});
+      announceResult({body:`記憶が最初に帰宅したのは\n${losers.map(esc).join(' と ')}!\n(レベル ${min} で脱落)`, losers, stamp:'忘'});
     };
   }
 };
 
 /* ---- 6. ドキドキ質問ルーレット ---- */
 GAMES.roulette = {
-  name:'ドキドキ質問ルーレット', desc:'深度を選んでスピン。5問で今回は一区切り', icon:IC.cupid(26), time:'約2分', np:'2〜4人', heat:2,
+  name:'ドキドキ質問ルーレット', desc:'質問の深度を選んでスピン。逃げ道は一応パスだけ', icon:IC.cupid(26), time:'約2分', np:'2〜4人', heat:2,
   level: 0,
   start(){
     const P = players();
@@ -1869,7 +1886,7 @@ GAMES.roulette = {
 
 /* ---- 7. 王様ゲーム・ライト ---- */
 GAMES.king = {
-  name:'王様ゲーム・ライト', desc:'王様は誰だ。指令はアプリがガチャで生成', icon:IC.crown(26), time:'約3分', np:'3〜4人', heat:3,
+  name:'王様ゲーム・ライト', desc:'王様の一声で空気が変わる。指令ガチャに慈悲なし', icon:IC.crown(26), time:'約3分', np:'3〜4人', heat:3,
   start(){
     const P = players();
     const log = [];
@@ -2135,7 +2152,7 @@ GAMES.twister = {
 
 /* ---- 12. 早押し雑学バトル ---- */
 GAMES.quiz = {
-  name:'早押し雑学バトル', desc:'早押しで回答権を奪え。4択なので気軽に挑戦できる', icon:IC.bell(26), time:'約3分', np:'2〜4人', heat:3,
+  name:'早押し雑学バトル', desc:'回答権を強奪。4択を外すと余計に恥ずかしい', icon:IC.bell(26), time:'約3分', np:'2〜4人', heat:3,
   start(){
     const P = players();
     const qs = shuffle(QUIZ).slice(0, 7);
@@ -2202,14 +2219,14 @@ GAMES.quiz = {
         </div>
         <button class="big-btn gold" onclick="SFX.tap();openGame('quiz')">もう一回</button>
         <button class="big-btn ghost" onclick="SFX.tap();goHome()">メニューへ</button>`);
-      announceResult({body:`最下位は ${losers.map(esc).join(' と ')}!\n(${min} pt)`, losers, stamp:'鈍'});
+      announceResult({body:`知識も勢いも届かなかったのは\n${losers.map(esc).join(' と ')}!\n(${min} pt)`, losers, stamp:'鈍'});
     };
   }
 };
 
 /* ---- 13. シェイク対決 ---- */
 GAMES.shake = {
-  name:'シェイク対決', desc:'8秒間スマホを振りまくれ。センサーが振り度を測定', icon:IC.shakeIc(26), time:'約2分', np:'2〜4人', heat:3,
+  name:'シェイク対決', desc:'8秒全力で振れ。手加減した人だけ記録が正直', icon:IC.shakeIc(26), time:'約2分', np:'2〜4人', heat:3,
   start(){
     const P = players();
     let idx = 0; const results = [];
@@ -2290,7 +2307,7 @@ GAMES.shake = {
         </div>
         <button class="big-btn" onclick="SFX.tap();openGame('shake')">もう一回</button>
         <button class="big-btn ghost" onclick="SFX.tap();goHome()">メニューへ</button>`);
-      announceResult({body:`最弱シェイクは ${esc(worst.name)}!\n(パワー ${worst.sc})`, losers:[worst.name], stamp:'弱'});
+      announceResult({body:`本気だったと言い張る最弱\n${esc(worst.name)}!\n(パワー ${worst.sc})`, losers:[worst.name], stamp:'弱'});
     };
     intro();
   }
@@ -2298,7 +2315,7 @@ GAMES.shake = {
 
 /* ---- 14. 絶妙タイマー 7.77 ---- */
 GAMES.timing = {
-  name:'絶妙タイマー', desc:'狙った秒数ぴったりで止めろ。ターゲットは毎回変わる', icon:IC.watch(26), time:'約2分', np:'2〜4人', heat:2,
+  name:'絶妙タイマー', desc:'体内時計一本勝負。ズレた秒数がそのままセンス', icon:IC.watch(26), time:'約2分', np:'2〜4人', heat:2,
   grade(d){ return d < .05 ? '神業!!' : d < .15 ? '職人ワザ' : d < .5 ? 'まずまず' : '体内時計が酔ってる'; },
   start(){
     const P = players();
@@ -2354,7 +2371,7 @@ GAMES.timing = {
 
 /* ---- 15. 運命の割り勘ルーレット ---- */
 GAMES.warikan = {
-  name:'運命の割り勘ルーレット', desc:'会計金額を入れてスピン。支払い運命が決まる実用ゲーム', icon:IC.yen(26), time:'約1分', np:'2〜4人', heat:2,
+  name:'運命の割り勘ルーレット', desc:'会計を入れて回すだけ。運命だけが妙に仕事する', icon:IC.yen(26), time:'約1分', np:'2〜4人', heat:2,
   start(){
     const P = players();
     let mode = 'ome';
@@ -2433,7 +2450,7 @@ GAMES.warikan = {
 
 /* ---- 16. 以心伝心ワード ---- */
 GAMES.telepathy = {
-  name:'以心伝心ワード', desc:'同じお題に全員がこっそり回答。答えが揃えば奇跡', icon:IC.wave(26), time:'約2分', np:'2〜4人', heat:2,
+  name:'以心伝心ワード', desc:'答えが揃えば奇跡。ズレた人の個性だけが光る', icon:IC.wave(26), time:'約2分', np:'2〜4人', heat:2,
   start(){
     const P = players();
     const topic = deckDraw(GAMES.telepathy, 'topic', TELE_TOPICS);
@@ -2495,10 +2512,10 @@ GAMES.telepathy = {
         if(uniq === 1 && P.length >= 2){
           announceResult({title:'奇跡', body:'全員一致!!\n「' + esc(ans[0]) + '」', stamp:'心', color:'#f27ba9', celebrate:true, sub:'今夜のこの卓、繋がってる。'});
         } else if(matched.size === 0){
-          announceResult({body:'全員バラバラ!\n個性の勝利、全員にチャレンジマーク', losers:P.slice(), stamp:'散'});
+          announceResult({body:'全員バラバラ!\n以心伝心どころか全員別店舗', losers:P.slice(), stamp:'散'});
         } else {
           const losers = P.filter((_,i)=>!matched.has(i));
-          announceResult({body:`${losers.map(esc).join(' と ')} だけ\n誰とも揃わず…`, losers, stamp:'独'});
+          announceResult({body:`${losers.map(esc).join(' と ')} だけ\n誰とも揃わず。個性が強すぎた`, losers, stamp:'独'});
         }
       }, 500 * P.length + 900);
     };
@@ -2509,7 +2526,7 @@ GAMES.telepathy = {
 /* ---- 18. 視線そらしたら負け ---- */
 /* ---- 19. 秘密の多数決 ---- */
 GAMES.vote = {
-  name:'秘密の多数決', desc:'「一番◯◯なのは?」に全員が匿名投票。結果だけ公開', icon:IC.ballot(26), time:'約2分', np:'2〜4人', heat:3,
+  name:'秘密の多数決', desc:'匿名だから言える。「一番◯◯」を容赦なく開票', icon:IC.ballot(26), time:'約2分', np:'2〜4人', heat:3,
   used: [],
   start(){
     const P = players();
@@ -2576,7 +2593,7 @@ GAMES.vote = {
 
 /* ---- 20. カップル成立シミュレーター ---- */
 GAMES.couple = {
-  name:'カップル成立シミュレーター', desc:'全員の相性を計算して今夜のベストカップルを発表', icon:IC.rings(26), time:'約3分', np:'2〜4人', heat:3,
+  name:'カップル成立シミュレーター', desc:'勝手に相性を計算。本人たちの同意は結果のあと', icon:IC.rings(26), time:'約3分', np:'2〜4人', heat:3,
   start(){
     const P = players();
     const qs = [0,1,2,3].map(() => deckDraw(this, 'couple', COUPLE_Q));
@@ -2640,7 +2657,7 @@ GAMES.couple = {
 
 /* ---- 21. ワードウルフ ---- */
 GAMES.wolf = {
-  name:'ワードウルフ', desc:'1人だけ違うワードを持つ「狼」を会話で見つけ出せ', icon:IC.wolfIc(26), time:'約3分', np:'3〜4人推奨', heat:3,
+  name:'ワードウルフ', desc:'1人だけ違う言葉。うまく喋るほど逆に怪しい', icon:IC.wolfIc(26), time:'約3分', np:'3〜4人推奨', heat:3,
   mode:'n', minutes:2,
   start(){
     const P = players();
@@ -2771,7 +2788,7 @@ GAMES.wolf = {
 
 /* ---- 22. ミラクルダービー ---- */
 GAMES.race = {
-  name:'ミラクルダービー', desc:'愛馬を選んでレース。接戦はゴール写真で判定', icon:IC.horse(26), time:'約2分', np:'2〜4人', heat:3,
+  name:'ミラクルダービー', desc:'愛馬に全部託せ。負けたら馬より見る目がない', icon:IC.horse(26), time:'約2分', np:'2〜4人', heat:3,
   start(){
     const P = players();
     const FIELD = P.length;
@@ -3014,7 +3031,7 @@ GAMES.race = {
 
 /* ---- 23. カウント30 ---- */
 GAMES.count30 = {
-  name:'カウント30', desc:'交代で数え上げ「30」を言ったら負け。1回で言えるのは3つまで', icon:IC.n30(26), time:'約1分', np:'2〜4人', heat:2,
+  name:'カウント30', desc:'「30」を言ったら負け。簡単そうな顔から崩れる', icon:IC.n30(26), time:'約1分', np:'2〜4人', heat:2,
   start(){
     const P = players();
     frame(this.name, `
@@ -3095,7 +3112,7 @@ GAMES.count30 = {
 
 /* ---- 10. ホンネ or パス ---- */
 GAMES.truth = {
-  name:'ホンネ or パス', desc:'質問に答えるかパスするか。7問で結果発表', icon:IC.chat(26), time:'約3分', np:'2〜4人', heat:3,
+  name:'ホンネ or パス', desc:'答えるかパスか。逃げた回数はしっかり残る', icon:IC.chat(26), time:'約3分', np:'2〜4人', heat:3,
   start(){
     const P = players();
     const passes = P.map(()=>0);
@@ -3147,7 +3164,7 @@ GAMES.truth = {
         <button class="big-btn pink" onclick="SFX.tap();openGame('truth')">もう一回</button>
         <button class="big-btn ghost" onclick="SFX.tap();goHome()">メニューへ</button>`);
       if(max > 0){
-        announceResult({title:'今回のパスマスター', body:`${kings.map(esc).join(' と ')}\n(${max}回 パス)`, stamp:'休', color:'#f27ba9', sub:'答えたくない質問は無理せずパスできます。'});
+        announceResult({title:'本日の華麗なかわし王', body:`${kings.map(esc).join(' と ')}\n(${max}回 パス)`, stamp:'休', color:'#f27ba9', sub:'逃げるが勝ち。答えたくないものは今後もパスで正解。'});
       } else {
         announceResult({title:'全員完走', body:'誰も逃げなかった!\n全員に拍手!', stamp:'漢', color:'#4ecb71', celebrate:true, sub:'今夜のこの卓、強い。'});
       }
@@ -3158,7 +3175,7 @@ GAMES.truth = {
 
 /* ---- 20. 〆にどうぞ ---- */
 GAMES.shime = {
-  name:'〆にどうぞ', desc:'最後に全員で秘密投票。今夜だけの結果と思い出を一枚に', icon:IC.lantern(26), time:'約3分', np:'2〜4人', heat:1,
+  name:'〆にどうぞ', desc:'最後に匿名査定。今夜いちばん爪痕を残した人を発表', icon:IC.lantern(26), time:'約3分', np:'2〜4人', heat:1,
   start(){
     const P = players();
     const played = sessionGames.filter(id => id !== 'shime' && GAMES[id]);
@@ -3166,14 +3183,14 @@ GAMES.shime = {
     if(!played.length){
       frame(this.name, `
         <div class="rules">
-          <div class="rl"><span class="ri">${IC.lantern(16)}</span><span>これは会の最後に遊ぶ<b>〆専用</b>のゲームです。</span></div>
-          <div class="rl"><span class="ri">${IC.sparkle(16)}</span><span>先にほかのゲームを遊ぶと、その記録から<b>今夜だけの一枚</b>を作れます。</span></div>
+          <div class="rl"><span class="ri">${IC.lantern(16)}</span><span>これは最後に互いを査定する<b>〆専用</b>のゲームです。</span></div>
+          <div class="rl"><span class="ri">${IC.sparkle(16)}</span><span>先にほかのゲームを遊ぶと、言い逃れできない<b>今夜だけの一枚</b>を作れます。</span></div>
         </div>
         <div class="q-card">
-          <div class="who">まだ注文がありません</div>
-          <div class="q" style="font-size:18px">まずは「お通し」から<br>一品どうぞ</div>
+          <div class="who">まだ一皿も出てません</div>
+          <div class="q" style="font-size:18px">帰るには早い。<br>まずは「お通し」から</div>
         </div>
-        <button class="big-btn gold" onclick="SFX.tap();goHome()">お品書きへ戻る</button>`);
+        <button class="big-btn gold" onclick="SFX.tap();goHome()">一品勝負してくる</button>`);
       return;
     }
 
@@ -3184,16 +3201,16 @@ GAMES.shime = {
     const intro = () => {
       frame(this.name, `
         <div class="rules">
-          <div class="rl"><span class="ri">${IC.ballot(16)}</span><span>1人ずつスマホを受け取り、<b>今日いちばん場を盛り上げた人</b>に秘密投票。</span></div>
-          <div class="rl"><span class="ri">${IC.tokkuri(16)}</span><span>続いて、今日遊んだ中から<b>今夜の一皿</b>を選びます。</span></div>
-          <div class="rl"><span class="ri">${IC.eyeoff(16)}</span><span>誰が誰に投票したかは表示されません。最後に結果だけ発表します。</span></div>
+          <div class="rl"><span class="ri">${IC.ballot(16)}</span><span>1人ずつスマホを受け取り、<b>今日いちばん爪痕を残した人</b>に秘密投票。</span></div>
+          <div class="rl"><span class="ri">${IC.tokkuri(16)}</span><span>続いて、もう一度やる羽目になっても選ぶ<b>今夜の一皿</b>を決めます。</span></div>
+          <div class="rl"><span class="ri">${IC.eyeoff(16)}</span><span>誰が誰に入れたかは墓場まで。<b>結果だけ容赦なく発表</b>します。</span></div>
         </div>
         <div class="q-card">
           <div class="who">本日のご注文</div>
           <div class="q" style="font-size:19px">${played.length}ゲーム・${dishes.length}種類</div>
           <div style="margin-top:8px;color:var(--dim);font-size:12px">${dishes.map(id=>esc(GAMES[id].name)).join(' ／ ')}</div>
         </div>
-        <button class="big-btn gold" id="start-close">${IC.lantern(18)} 秘密投票を始める</button>
+        <button class="big-btn gold" id="start-close">${IC.lantern(18)} 覚悟して秘密投票へ</button>
         ${lastClosingResult ? `<button class="big-btn ghost" id="last-close">前回の〆結果を見る</button>` : ''}`);
       $('#start-close').onclick = () => { SFX.tap(); handoff(); };
       const last = $('#last-close');
@@ -3207,8 +3224,8 @@ GAMES.shime = {
           <div class="who">${voter+1} / ${P.length} 人目</div>
           <div class="q" style="font-size:21px">${esc(P[voter])} さんに<br>スマホを渡して</div>
         </div>
-        <div class="center-txt" style="font-size:12px;color:var(--dim);line-height:1.8;margin-bottom:18px">ほかの人は画面を見ないでください。<br>準備ができたら本人がボタンを押します。</div>
-        <button class="big-btn gold" id="reveal-vote">${IC.eye(18)} 投票画面を開く</button>`);
+        <div class="center-txt" style="font-size:12px;color:var(--dim);line-height:1.8;margin-bottom:18px">本人以外は視線をそらす。<br>覗いた人は小物認定です。</div>
+        <button class="big-btn gold" id="reveal-vote">${IC.eye(18)} 腹を決めて投票画面を開く</button>`);
       $('#reveal-vote').onclick = () => { SFX.tap(); votePerson(); };
     };
 
@@ -3216,13 +3233,13 @@ GAMES.shime = {
       frame(this.name, `
         ${turnBadge(P[voter], 'さんの秘密投票')}
         <div class="q-card">
-          <div class="who">今夜の盛り上げ役</div>
-          <div class="q" style="font-size:18px">今日いちばん場を<br>盛り上げたのは誰?</div>
+          <div class="who">今夜いちばんの爪痕</div>
+          <div class="q" style="font-size:18px">今日いちばん<br>存在感を残したのは誰?</div>
         </div>
         <div class="vote-grid">
           ${P.map((name,i) => P.length > 2 && i === voter ? '' : `<button class="vote-btn" data-person="${i}">${AV(i,32)}<br>${esc(name)}</button>`).join('')}
         </div>
-        <div class="center-txt" style="font-size:11px;color:var(--dim)">${P.length > 2 ? '自分以外の人を選んでください' : '2人のときは自分を選んでもOK'}</div>`);
+        <div class="center-txt" style="font-size:11px;color:var(--dim)">${P.length > 2 ? '自分票は禁止。そこまでして勝ちたい?' : '2人なら自薦もあり。遠慮は負け。'}</div>`);
       $$('.vote-btn').forEach(btn => btn.onclick = () => {
         SFX.ok();
         personVotes[+btn.dataset.person]++;
@@ -3235,7 +3252,7 @@ GAMES.shime = {
         ${turnBadge(P[voter], 'さんの秘密投票')}
         <div class="q-card">
           <div class="who">今夜の一皿</div>
-          <div class="q" style="font-size:18px">今日いちばん<br>楽しかったゲームは?</div>
+          <div class="q" style="font-size:18px">またやる羽目になっても<br>選ぶゲームは?</div>
         </div>
         <div class="dish-vote-grid">
           ${dishes.map(id => `<button class="dish-vote-btn" data-dish="${id}">${GAMES[id].icon} <b>${esc(GAMES[id].name)}</b></button>`).join('')}
@@ -3248,8 +3265,8 @@ GAMES.shime = {
           frame(this.name, `
             <div class="center-txt" style="margin:34px 0 16px">${IC.check(72)}</div>
             <div class="q-card">
-              <div class="who">投票完了</div>
-              <div class="q" style="font-size:19px">画面を伏せて<br>${esc(P[voter])} さんへ</div>
+              <div class="who">証拠隠滅 完了</div>
+              <div class="q" style="font-size:19px">何食わぬ顔で画面を伏せて<br>${esc(P[voter])} さんへ</div>
             </div>
             <button class="big-btn gold" id="next-voter">次の人に渡した</button>`);
           $('#next-voter').onclick = () => { SFX.tap(); handoff(); };
@@ -3267,7 +3284,7 @@ GAMES.shime = {
       const challengeMax = Math.max(0, ...P.map(name => tally[name] || 0));
       const challengers = challengeMax > 0 ? P.filter(name => (tally[name] || 0) === challengeMax) : [];
       const uniqueCount = dishes.length;
-      const gatheringTitle = uniqueCount >= 10 ? '伝説のフルコース' : uniqueCount >= 6 ? 'にぎやかな宴' : uniqueCount >= 3 ? 'いい流れの夜' : 'ちょい寄りの夜';
+      const gatheringTitle = uniqueCount >= 10 ? '伝説級・帰りたくない卓' : uniqueCount >= 6 ? '店員に覚えられる卓' : uniqueCount >= 3 ? 'かなり仕上がった卓' : 'まだエンジンかけたところ';
       lastClosingResult = {
         stars,
         favoriteIds,
@@ -3293,29 +3310,29 @@ function renderClosingResult(result){
   const dishText = result.favoriteIds.map(id => GAMES[id] ? esc(GAMES[id].name) : '').filter(Boolean).join(' ＆ ');
   const challengeText = result.challengeMax > 0
     ? `${result.challengers.map(esc).join(' ＆ ')}（${result.challengeMax}印）`
-    : '全員きれいに完走';
+    : '誰もボロを出さず。逆に怪しい。';
   frame('〆にどうぞ', `
     <div class="shime-result" id="closing-card">
       <div class="sr-kicker">${esc(result.date)}・本日の〆</div>
       <div class="sr-title">${esc(result.gatheringTitle)}</div>
       <div class="shime-award">
-        <small>今夜の盛り上げ名人</small>
+        <small>今夜いちばん爪痕を残した人</small>
         <b>${IC.crown(22)} ${starText}</b>
       </div>
       <div class="shime-award">
-        <small>みんなが選んだ 今夜の一皿</small>
+        <small>もう一回やれと言われた一皿</small>
         <b>${IC.tokkuri(22)} ${dishText}</b>
       </div>
       <div class="shime-award">
-        <small>ナイスチャレンジ賞</small>
+        <small>本日のやらかし王</small>
         <b>${IC.burst(20)} ${challengeText}</b>
       </div>
-      <div class="shime-stats">本日のご注文 ${result.playedCount}ゲーム ／ ${result.uniqueCount}種類<br>この画面をスクリーンショットで残せます</div>
+      <div class="shime-stats">本日のご注文 ${result.playedCount}ゲーム ／ ${result.uniqueCount}種類<br>明日しらばっくれても、この結果は残せます</div>
     </div>
-    <button class="big-btn gold" id="share-close">${IC.sparkle(18)} 結果を共有</button>
-    <button class="big-btn ghost" onclick="SFX.tap();openGame('shime')">投票をやり直す</button>
-    <button class="big-btn ghost" onclick="SFX.tap();goHome()">結果を残してお品書きへ</button>
-    <button class="mini-btn" style="display:block;margin:22px auto 0" onclick="SFX.tap();startNewGathering()">新しい会を始める</button>`);
+    <button class="big-btn gold" id="share-close">${IC.sparkle(18)} この結果を世に放つ</button>
+    <button class="big-btn ghost" onclick="SFX.tap();openGame('shime')">納得いかないので再投票</button>
+    <button class="big-btn ghost" onclick="SFX.tap();goHome()">余韻を残してお品書きへ</button>
+    <button class="mini-btn" style="display:block;margin:22px auto 0" onclick="SFX.tap();startNewGathering()">別の宴を始める</button>`);
   $('#share-close').onclick = () => { SFX.tap(); shareClosingResult(result); };
 }
 
@@ -3323,18 +3340,18 @@ async function shareClosingResult(result){
   const dishNames = result.favoriteIds.map(id => GAMES[id]?.name).filter(Boolean).join(' ＆ ');
   const challengeText = result.challengeMax > 0
     ? `${result.challengers.join(' ＆ ')}（${result.challengeMax}印）`
-    : '全員完走';
+    : '誰もボロを出さず。逆に怪しい。';
   const text = [
     `【${result.date}・本日の〆】`,
     result.gatheringTitle,
-    `今夜の盛り上げ名人：${result.stars.join(' ＆ ')}`,
-    `今夜の一皿：${dishNames}`,
-    `ナイスチャレンジ賞：${challengeText}`,
+    `今夜いちばん爪痕を残した人：${result.stars.join(' ＆ ')}`,
+    `もう一回やれと言われた一皿：${dishNames}`,
+    `本日のやらかし王：${challengeText}`,
     `${result.playedCount}ゲーム・${result.uniqueCount}種類`
   ].join('\n');
   try{
     if(navigator.share){
-      await navigator.share({title:'〆にどうぞ・本日の結果', text});
+      await navigator.share({title:'〆にどうぞ・言い逃れできない本日の結果', text});
       return;
     }
     if(navigator.clipboard?.writeText){
