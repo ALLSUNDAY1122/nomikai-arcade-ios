@@ -119,6 +119,31 @@ input{font-family:inherit;}
 .fuda .meta{margin-top:8px;display:flex;flex-wrap:wrap;gap:4px;}
 .fuda .tag{font-size:8.5px;background:var(--card2);color:var(--dim);border-radius:6px;padding:2px 6px;font-weight:700;white-space:nowrap;}
 .fuda .tag.hot{color:var(--gold);}
+.fuda .tag.course{color:var(--course-color,var(--paper));border:1px solid var(--course-color,var(--gold));background:var(--card2);}
+.course-label{align-items:flex-start;margin-top:26px;}
+.course-label .course-copy{display:flex;flex-direction:column;gap:2px;}
+.course-label .course-copy b{color:var(--course-color,var(--paper));}
+.course-label .course-copy small{font-size:10px;color:var(--dim);letter-spacing:0;}
+.course-label::after{margin-top:11px;background:linear-gradient(90deg,var(--course-color,var(--gold)),transparent);opacity:.45;}
+.shime-hero{margin:0 16px 18px;padding:20px 18px;border-radius:20px;background:
+  radial-gradient(280px 140px at 80% 0,rgba(242,179,61,.18),transparent 68%),
+  linear-gradient(150deg,#382e24,#201b2e);border:1px solid #8b6d32;box-shadow:0 12px 34px rgba(0,0,0,.35);position:relative;overflow:hidden;}
+.shime-hero::after{content:"〆";position:absolute;right:13px;top:-18px;font-family:'RocknRoll One';font-size:96px;color:rgba(242,179,61,.08);transform:rotate(8deg);}
+.shime-hero h3{font-family:'RocknRoll One';font-size:21px;color:var(--gold);margin-bottom:7px;position:relative;z-index:1;}
+.shime-hero p{font-size:12.5px;line-height:1.75;color:#e7dcc4;margin-bottom:14px;position:relative;z-index:1;}
+.shime-result{background:linear-gradient(160deg,#fffaf0,#eee2c8);color:#2a2233;border-radius:22px;padding:24px 18px;margin-bottom:16px;box-shadow:0 16px 42px rgba(0,0,0,.4),inset 0 0 0 4px rgba(255,255,255,.4);text-align:center;}
+.shime-result .sr-kicker{font-size:11px;color:#8a7652;letter-spacing:4px;font-weight:900;}
+.shime-result .sr-title{font-family:'RocknRoll One';font-size:27px;margin:8px 0 18px;color:#49351c;}
+.shime-award{padding:13px 10px;border-top:1px dashed #cbbb9b;}
+.shime-award:first-of-type{border-top:none;}
+.shime-award small{display:block;font-size:10px;color:#8a7652;letter-spacing:2px;margin-bottom:4px;font-weight:900;}
+.shime-award b{font-size:18px;line-height:1.5;}
+.shime-stats{margin-top:13px;padding-top:12px;border-top:1px dashed #cbbb9b;color:#76674f;font-size:11px;line-height:1.8;}
+.vote-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 18px;}
+.vote-btn{padding:15px 8px;border-radius:14px;background:linear-gradient(160deg,var(--card),var(--card3));border:1px solid #4b426f;color:var(--paper);font-size:13px;font-weight:900;line-height:1.5;}
+.vote-btn:active{transform:scale(.96);}
+.dish-vote-grid{display:grid;gap:9px;margin:12px 0 18px;}
+.dish-vote-btn{padding:13px 12px;border-radius:13px;background:var(--card2);border:1px solid #4b426f;color:var(--paper);font-size:13px;text-align:left;}
 
 /* ---------- ゲーム画面共通 ---------- */
 .topbar{display:flex;align-items:center;gap:10px;padding:14px 16px;}
@@ -869,12 +894,14 @@ let playerCount = 3;
 let playerNames = ['', '', '', ''];
 let lastOmakase = null;
 let relayCup = null;
+let sessionGames = [];
+let lastClosingResult = null;
 /* ---- 保存(localStorage): 戦績・プレイヤー名・音量設定を端末に記憶 ---- */
 const STORE_KEY = 'nomikai-arcade-v1';
 function saveState(){
   try{
     localStorage.setItem(STORE_KEY, JSON.stringify({
-      playerCount, playerNames, tally, relayCup, sfxOn: SFX.on, bgmOn: BGM.on
+      playerCount, playerNames, tally, relayCup, sessionGames, lastClosingResult, sfxOn: SFX.on, bgmOn: BGM.on
     }));
   }catch(e){}
 }
@@ -887,6 +914,8 @@ function loadState(){
     if(Array.isArray(d.playerNames)) playerNames = ['', '', '', ''].map((_,i) => typeof d.playerNames[i] === 'string' ? d.playerNames[i] : '');
     if(d.tally && typeof d.tally === 'object') Object.keys(d.tally).forEach(k => { if(typeof d.tally[k] === 'number') tally[k] = d.tally[k]; });
     if(d.relayCup && Array.isArray(d.relayCup.queue) && typeof d.relayCup.index === 'number') relayCup = d.relayCup;
+    if(Array.isArray(d.sessionGames)) sessionGames = d.sessionGames.filter(id => typeof id === 'string');
+    if(d.lastClosingResult && typeof d.lastClosingResult === 'object') lastClosingResult = d.lastClosingResult;
     if(typeof d.sfxOn === 'boolean') SFX.on = d.sfxOn;
     if(typeof d.bgmOn === 'boolean') BGM.on = d.bgmOn;
   }catch(e){}
@@ -920,7 +949,17 @@ let currentGame = null;
 let leaveHooks = [];
 function onLeave(fn){ leaveHooks.push(fn); }
 function runLeave(){ leaveHooks.forEach(f => { try{ f(); }catch(e){} }); leaveHooks = []; }
-function openGame(id){ runLeave(); currentGame = id; clearTimers(); hideResult(); logGameOpen(id); BGM.play(LOVE_SET.has(id) ? 'love' : 'friend'); GAMES[id].start(); window.scrollTo(0,0); }
+function openGame(id){
+  runLeave(); currentGame = id; clearTimers(); hideResult(); logGameOpen(id);
+  if(id !== 'shime'){
+    sessionGames.push(id);
+    lastClosingResult = null;
+    saveState();
+  }
+  BGM.play(LOVE_SET.has(id) ? 'love' : 'friend');
+  GAMES[id].start();
+  window.scrollTo(0,0);
+}
 function goHome(){ runLeave(); clearTimers(); hideResult(); currentGame = null; BGM.play('home'); renderHome(); window.scrollTo(0,0); }
 function isCurrentRelayRound(){
   return !!(relayCup && relayCup.index < relayCup.queue.length && currentGame === relayCup.queue[relayCup.index]);
@@ -1087,12 +1126,18 @@ function renderRelayFinal(){
 
 /* =============== ホーム =============== */
 function renderHome(){
-  const friendGames = ['reflex','bomb','assoc','cups','simon','quiz','shake','timing','warikan','wolf','race','count30'];
-  const loveGames = ['roulette','king','twister','telepathy','vote','couple','truth'];
-  const fuda = (id, love) => {
+  const courses = [
+    {name:'お通し', copy:'まずは軽く。すぐ始まる小さな4品', color:'#f2b33d', games:['reflex','cups','shake','timing']},
+    {name:'サラダ', copy:'場をほぐす、さっぱり遊べる4品', color:'#4ecb71', games:['simon','quiz','count30','warikan']},
+    {name:'一品料理', copy:'ほどよく熱が入る、遊びごたえの5品', color:'#5a8ff2', games:['assoc','bomb','roulette','telepathy','wolf']},
+    {name:'名物', copy:'今夜の主役。じっくり濃いめの6品', color:'#f27ba9', games:['race','king','twister','vote','couple','truth']}
+  ];
+  const courseOf = id => courses.find(c => c.games.includes(id));
+  const fuda = id => {
     const g = GAMES[id];
+    const course = courseOf(id);
     return `
-    <div class="fuda ${love?'love':''}" onclick="SFX.tap();openGame('${id}')">
+    <div class="fuda ${LOVE_SET.has(id)?'love':''}" style="--course-color:${course.color}" onclick="SFX.tap();openGame('${id}')">
       <div class="fhead">
         <div class="icon">${g.icon}</div>
         <div class="t">${g.name}</div>
@@ -1101,7 +1146,7 @@ function renderHome(){
       <div class="meta">
         <span class="tag">${IC.clock(10)} ${g.time}</span>
         <span class="tag">${IC.users(10)} ${g.np}</span>
-        <span class="tag hot">${IC.flame(10).repeat(g.heat)}</span>
+        <span class="tag course">${course.name}</span>
       </div>
     </div>`;
   };
@@ -1112,7 +1157,7 @@ function renderHome(){
     <button class="sound-toggle" id="bgmbtn" style="right:62px" onclick="toggleBgm()">${BGM.on ? IC.noteOn(20) : IC.noteOff(20)}</button>
     <div style="text-align:center;padding-top:24px;filter:drop-shadow(0 0 22px rgba(90,143,242,.45))">${IC.panels(78)}</div>
     <h1 class="site-title">リレーアーケード</h1>
-    <div class="site-sub">— 1台を回して遊ぶ 19の対戦＆トークゲーム —</div>
+    <div class="site-sub">— 1台を回して遊ぶ 20の対戦＆トークゲーム —</div>
     <div class="cup-hero">
       <h3>${IC.medal(22,1)} リレーカップ</h3>
       <p>ランダムに選ばれたゲームを順番にプレイ。ラウンドごとの勝者を記録して、総合チャンピオンを決めよう。</p>
@@ -1145,10 +1190,24 @@ function renderHome(){
         <div class="tally-row"><span>${avatarOf(n)} ${esc(n)}</span><span class="beers">${IC.burst(14).repeat(Math.min(tally[n]||0,8))}<b> ${tally[n]||0}</b></span></div>`).join('')}
       <button class="mini-btn" onclick="SFX.tap();resetTally()">記録をリセット</button>
     </div>` : ''}
-    <div class="section-label">${IC.bolt(18)} <b>アクション＆対戦</b>(反射・記憶・クイズ)</div>
-    <div class="fuda-grid">${friendGames.map(g=>fuda(g,false)).join('')}</div>
-    <div class="section-label">${IC.chat(18)} <b>トーク＆チーム</b>(会話・協力・相性)</div>
-    <div class="fuda-grid">${loveGames.map(g=>fuda(g,true)).join('')}</div>
+    <div class="section-label">${IC.tokkuri(18)} <b>本日のお品書き</b>(軽い順にどうぞ)</div>
+    ${courses.map(c=>`
+      <div class="section-label course-label" style="--course-color:${c.color}">
+        ${IC.sparkle(18)}
+        <span class="course-copy"><b>${c.name}</b><small>${c.copy}</small></span>
+      </div>
+      <div class="fuda-grid">${c.games.map(fuda).join('')}</div>
+    `).join('')}
+    <div class="section-label course-label" style="--course-color:var(--gold)">
+      ${IC.lantern(18)}
+      <span class="course-copy"><b>〆</b><small>最後に一度だけ。今夜の思い出を一枚に</small></span>
+    </div>
+    <div class="shime-hero">
+      <h3>${IC.lantern(23)} 〆にどうぞ</h3>
+      <p>全員で「盛り上げ役」と「今夜の一皿」を匿名投票。遊んだ記録と一緒に、今夜だけの結果を残します。</p>
+      <button class="big-btn gold" onclick="SFX.tap();openGame('shime')">${sessionGames.length ? `今夜を〆る（${sessionGames.length}ゲーム）` : '最後に遊ぶ'}</button>
+      ${sessionGames.length ? `<button class="mini-btn" style="position:relative;z-index:1" onclick="SFX.tap();startNewGathering()">新しい会に切り替える</button>` : ''}
+    </div>
     <div class="site-sub" style="margin-top:26px;line-height:2">年齢を問わず楽しめるローカルパーティーゲームです。<br>無理な指令はいつでもパスできます。</div>`;
 }
 function setCount(n){ playerCount = n; saveState(); renderHome(); }
@@ -1477,7 +1536,7 @@ GAMES.bomb = {
         'あーあ、やっちゃった。',
         '信管、外し方が逆だった説。',
         '今の一瞬、心臓止まったよね。',
-        'これは同情の余地なし。飲め。',
+        'これは同情の余地なし。言い訳できない。',
         '爆発オチ、みんな待ってた。',
         '勘が仕事してなかったね。',
         '運命はここに書いてあった。'
@@ -3096,6 +3155,213 @@ GAMES.truth = {
     intro();
   }
 };
+
+/* ---- 20. 〆にどうぞ ---- */
+GAMES.shime = {
+  name:'〆にどうぞ', desc:'最後に全員で秘密投票。今夜だけの結果と思い出を一枚に', icon:IC.lantern(26), time:'約3分', np:'2〜4人', heat:1,
+  start(){
+    const P = players();
+    const played = sessionGames.filter(id => id !== 'shime' && GAMES[id]);
+    const dishes = [...new Set(played)];
+    if(!played.length){
+      frame(this.name, `
+        <div class="rules">
+          <div class="rl"><span class="ri">${IC.lantern(16)}</span><span>これは会の最後に遊ぶ<b>〆専用</b>のゲームです。</span></div>
+          <div class="rl"><span class="ri">${IC.sparkle(16)}</span><span>先にほかのゲームを遊ぶと、その記録から<b>今夜だけの一枚</b>を作れます。</span></div>
+        </div>
+        <div class="q-card">
+          <div class="who">まだ注文がありません</div>
+          <div class="q" style="font-size:18px">まずは「お通し」から<br>一品どうぞ</div>
+        </div>
+        <button class="big-btn gold" onclick="SFX.tap();goHome()">お品書きへ戻る</button>`);
+      return;
+    }
+
+    const personVotes = P.map(()=>0);
+    const dishVotes = Object.fromEntries(dishes.map(id => [id, 0]));
+    let voter = 0;
+
+    const intro = () => {
+      frame(this.name, `
+        <div class="rules">
+          <div class="rl"><span class="ri">${IC.ballot(16)}</span><span>1人ずつスマホを受け取り、<b>今日いちばん場を盛り上げた人</b>に秘密投票。</span></div>
+          <div class="rl"><span class="ri">${IC.tokkuri(16)}</span><span>続いて、今日遊んだ中から<b>今夜の一皿</b>を選びます。</span></div>
+          <div class="rl"><span class="ri">${IC.eyeoff(16)}</span><span>誰が誰に投票したかは表示されません。最後に結果だけ発表します。</span></div>
+        </div>
+        <div class="q-card">
+          <div class="who">本日のご注文</div>
+          <div class="q" style="font-size:19px">${played.length}ゲーム・${dishes.length}種類</div>
+          <div style="margin-top:8px;color:var(--dim);font-size:12px">${dishes.map(id=>esc(GAMES[id].name)).join(' ／ ')}</div>
+        </div>
+        <button class="big-btn gold" id="start-close">${IC.lantern(18)} 秘密投票を始める</button>
+        ${lastClosingResult ? `<button class="big-btn ghost" id="last-close">前回の〆結果を見る</button>` : ''}`);
+      $('#start-close').onclick = () => { SFX.tap(); handoff(); };
+      const last = $('#last-close');
+      if(last) last.onclick = () => { SFX.tap(); renderClosingResult(lastClosingResult); };
+    };
+
+    const handoff = () => {
+      frame(this.name, `
+        <div class="center-txt" style="margin:28px 0 20px">${AV(voter,64)}</div>
+        <div class="q-card">
+          <div class="who">${voter+1} / ${P.length} 人目</div>
+          <div class="q" style="font-size:21px">${esc(P[voter])} さんに<br>スマホを渡して</div>
+        </div>
+        <div class="center-txt" style="font-size:12px;color:var(--dim);line-height:1.8;margin-bottom:18px">ほかの人は画面を見ないでください。<br>準備ができたら本人がボタンを押します。</div>
+        <button class="big-btn gold" id="reveal-vote">${IC.eye(18)} 投票画面を開く</button>`);
+      $('#reveal-vote').onclick = () => { SFX.tap(); votePerson(); };
+    };
+
+    const votePerson = () => {
+      frame(this.name, `
+        ${turnBadge(P[voter], 'さんの秘密投票')}
+        <div class="q-card">
+          <div class="who">今夜の盛り上げ役</div>
+          <div class="q" style="font-size:18px">今日いちばん場を<br>盛り上げたのは誰?</div>
+        </div>
+        <div class="vote-grid">
+          ${P.map((name,i) => P.length > 2 && i === voter ? '' : `<button class="vote-btn" data-person="${i}">${AV(i,32)}<br>${esc(name)}</button>`).join('')}
+        </div>
+        <div class="center-txt" style="font-size:11px;color:var(--dim)">${P.length > 2 ? '自分以外の人を選んでください' : '2人のときは自分を選んでもOK'}</div>`);
+      $$('.vote-btn').forEach(btn => btn.onclick = () => {
+        SFX.ok();
+        personVotes[+btn.dataset.person]++;
+        voteDish();
+      });
+    };
+
+    const voteDish = () => {
+      frame(this.name, `
+        ${turnBadge(P[voter], 'さんの秘密投票')}
+        <div class="q-card">
+          <div class="who">今夜の一皿</div>
+          <div class="q" style="font-size:18px">今日いちばん<br>楽しかったゲームは?</div>
+        </div>
+        <div class="dish-vote-grid">
+          ${dishes.map(id => `<button class="dish-vote-btn" data-dish="${id}">${GAMES[id].icon} <b>${esc(GAMES[id].name)}</b></button>`).join('')}
+        </div>`);
+      $$('.dish-vote-btn').forEach(btn => btn.onclick = () => {
+        SFX.ok();
+        dishVotes[btn.dataset.dish]++;
+        voter++;
+        if(voter < P.length){
+          frame(this.name, `
+            <div class="center-txt" style="margin:34px 0 16px">${IC.check(72)}</div>
+            <div class="q-card">
+              <div class="who">投票完了</div>
+              <div class="q" style="font-size:19px">画面を伏せて<br>${esc(P[voter])} さんへ</div>
+            </div>
+            <button class="big-btn gold" id="next-voter">次の人に渡した</button>`);
+          $('#next-voter').onclick = () => { SFX.tap(); handoff(); };
+        }else{
+          finish();
+        }
+      });
+    };
+
+    const finish = () => {
+      const maxPerson = Math.max(...personVotes);
+      const stars = P.filter((_,i) => personVotes[i] === maxPerson);
+      const maxDish = Math.max(...Object.values(dishVotes));
+      const favoriteIds = dishes.filter(id => dishVotes[id] === maxDish);
+      const challengeMax = Math.max(0, ...P.map(name => tally[name] || 0));
+      const challengers = challengeMax > 0 ? P.filter(name => (tally[name] || 0) === challengeMax) : [];
+      const uniqueCount = dishes.length;
+      const gatheringTitle = uniqueCount >= 10 ? '伝説のフルコース' : uniqueCount >= 6 ? 'にぎやかな宴' : uniqueCount >= 3 ? 'いい流れの夜' : 'ちょい寄りの夜';
+      lastClosingResult = {
+        stars,
+        favoriteIds,
+        challengers,
+        challengeMax,
+        playedCount: played.length,
+        uniqueCount,
+        gatheringTitle,
+        date: new Date().toLocaleDateString('ja-JP',{month:'long',day:'numeric'})
+      };
+      saveState();
+      SFX.fanfare(); FX.confetti(); SFX.applause();
+      renderClosingResult(lastClosingResult);
+    };
+
+    intro();
+  }
+};
+
+function renderClosingResult(result){
+  if(!result){ openGame('shime'); return; }
+  const starText = result.stars.map(esc).join(' ＆ ');
+  const dishText = result.favoriteIds.map(id => GAMES[id] ? esc(GAMES[id].name) : '').filter(Boolean).join(' ＆ ');
+  const challengeText = result.challengeMax > 0
+    ? `${result.challengers.map(esc).join(' ＆ ')}（${result.challengeMax}印）`
+    : '全員きれいに完走';
+  frame('〆にどうぞ', `
+    <div class="shime-result" id="closing-card">
+      <div class="sr-kicker">${esc(result.date)}・本日の〆</div>
+      <div class="sr-title">${esc(result.gatheringTitle)}</div>
+      <div class="shime-award">
+        <small>今夜の盛り上げ名人</small>
+        <b>${IC.crown(22)} ${starText}</b>
+      </div>
+      <div class="shime-award">
+        <small>みんなが選んだ 今夜の一皿</small>
+        <b>${IC.tokkuri(22)} ${dishText}</b>
+      </div>
+      <div class="shime-award">
+        <small>ナイスチャレンジ賞</small>
+        <b>${IC.burst(20)} ${challengeText}</b>
+      </div>
+      <div class="shime-stats">本日のご注文 ${result.playedCount}ゲーム ／ ${result.uniqueCount}種類<br>この画面をスクリーンショットで残せます</div>
+    </div>
+    <button class="big-btn gold" id="share-close">${IC.sparkle(18)} 結果を共有</button>
+    <button class="big-btn ghost" onclick="SFX.tap();openGame('shime')">投票をやり直す</button>
+    <button class="big-btn ghost" onclick="SFX.tap();goHome()">結果を残してお品書きへ</button>
+    <button class="mini-btn" style="display:block;margin:22px auto 0" onclick="SFX.tap();startNewGathering()">新しい会を始める</button>`);
+  $('#share-close').onclick = () => { SFX.tap(); shareClosingResult(result); };
+}
+
+async function shareClosingResult(result){
+  const dishNames = result.favoriteIds.map(id => GAMES[id]?.name).filter(Boolean).join(' ＆ ');
+  const challengeText = result.challengeMax > 0
+    ? `${result.challengers.join(' ＆ ')}（${result.challengeMax}印）`
+    : '全員完走';
+  const text = [
+    `【${result.date}・本日の〆】`,
+    result.gatheringTitle,
+    `今夜の盛り上げ名人：${result.stars.join(' ＆ ')}`,
+    `今夜の一皿：${dishNames}`,
+    `ナイスチャレンジ賞：${challengeText}`,
+    `${result.playedCount}ゲーム・${result.uniqueCount}種類`
+  ].join('\n');
+  try{
+    if(navigator.share){
+      await navigator.share({title:'〆にどうぞ・本日の結果', text});
+      return;
+    }
+    if(navigator.clipboard?.writeText){
+      await navigator.clipboard.writeText(text);
+      toast('結果をコピーしました');
+      return;
+    }
+  }catch(e){
+    if(e && e.name === 'AbortError') return;
+  }
+  const area = document.createElement('textarea');
+  area.value = text; area.style.position = 'fixed'; area.style.opacity = '0';
+  document.body.appendChild(area); area.select();
+  try{ document.execCommand('copy'); toast('結果をコピーしました'); }
+  catch(e){ toast('スクリーンショットで保存できます'); }
+  area.remove();
+}
+
+function startNewGathering(){
+  if(!confirm('今夜のゲーム記録とチャレンジ記録をリセットします。新しい会を始めますか？')) return;
+  Object.keys(tally).forEach(k => delete tally[k]);
+  sessionGames = [];
+  lastClosingResult = null;
+  relayCup = null;
+  saveState();
+  goHome();
+}
 
 /* =============== 起動 =============== */
 loadState();

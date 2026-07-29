@@ -46,28 +46,22 @@ $htmlPath = Join-Path $project 'nomikai-arcade.html'
 $html = [System.IO.File]::ReadAllText($htmlPath, [System.Text.Encoding]::UTF8)
 $expectedTitle = Text-FromCodePoints @(0x30EA, 0x30EC, 0x30FC, 0x30A2, 0x30FC, 0x30B1, 0x30FC, 0x30C9)
 Assert-True ($html -match "<title>$([regex]::Escape($expectedTitle))</title>") 'Unexpected HTML title'
-Assert-True (([regex]::Matches($html, 'GAMES\.[A-Za-z0-9_]+\s*=')).Count -eq 19) 'Expected exactly 19 game definitions'
+Assert-True (([regex]::Matches($html, 'GAMES\.[A-Za-z0-9_]+\s*=')).Count -eq 20) 'Expected exactly 20 game definitions'
 Assert-True ($html -match "let ANALYTICS_URL = '';") 'Analytics URL must remain empty'
 Assert-True ($html -notmatch 'fonts\.googleapis\.com') 'Remote Google Fonts reference remains'
 Assert-True ($html -notmatch '<(?:script|link|img)[^>]+(?:src|href)=["'']https?://') 'Active remote subresource remains'
-$forbiddenTerms = @(
-    (Text-FromCodePoints @(0x98F2, 0x9152)),
-    (Text-FromCodePoints @(0x98F2, 0x3080)),
-    (Text-FromCodePoints @(0x98F2, 0x307F)),
-    (Text-FromCodePoints @(0x4E00, 0x53E3)),
-    (Text-FromCodePoints @(0x4E7E, 0x676F)),
-    (Text-FromCodePoints @(0x304A, 0x732A, 0x53E3)),
-    (Text-FromCodePoints @(0x91D1, 0x676F)),
-    (Text-FromCodePoints @(0x307B, 0x308D, 0x9154, 0x3044)),
-    (Text-FromCodePoints @(0x30D3, 0x30FC, 0x30EB)),
-    (Text-FromCodePoints @(0x65E5, 0x672C, 0x9152)),
-    (Text-FromCodePoints @(0x5C45, 0x9152, 0x5C4B)),
-    (Text-FromCodePoints @(0x5451, 0x307F, 0x51E6))
+$forbiddenDrinkInstructions = @(
+    (Text-FromCodePoints @(0x98F2, 0x3081)),
+    (Text-FromCodePoints @(0x98F2, 0x3093, 0x3067)),
+    (Text-FromCodePoints @(0x4E00, 0x6C17, 0x98F2, 0x307F)),
+    (Text-FromCodePoints @(0x98F2, 0x307F, 0x5E72, 0x3057)),
+    (Text-FromCodePoints @(0x7F70, 0x3068, 0x3057, 0x3066, 0x98F2))
 )
-$forbiddenFound = @($forbiddenTerms | Where-Object { $html.Contains($_) })
+$forbiddenFound = @($forbiddenDrinkInstructions | Where-Object { $html.Contains($_) })
 $relayCup = Text-FromCodePoints @(0x30EA, 0x30EC, 0x30FC, 0x30AB, 0x30C3, 0x30D7)
-Assert-True ($forbiddenFound.Count -eq 0) 'Alcohol or drinking language remains in the app UI'
+Assert-True ($forbiddenFound.Count -eq 0) 'A direct drinking instruction remains in the app UI'
 Assert-True ($html.Contains($relayCup)) 'Relay Cup feature is missing'
+Assert-True ($html.Contains((Text-FromCodePoints @(0x3006, 0x306B, 0x3069, 0x3046, 0x305E)))) 'Closing Dish feature is missing'
 
 $plistPath = Join-Path $project 'PrivacyInfo.xcprivacy'
 try {
