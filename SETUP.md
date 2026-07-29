@@ -1,4 +1,4 @@
-# 呑み処アーケード iOS セットアップ
+# リレーアーケード iOS セットアップ
 
 このフォルダは、`nomikai-arcade.html` を `WKWebView` で表示する薄いiOSラッパーです。
 
@@ -17,7 +17,7 @@
 
 1. Codemagicで`ALLSUNDAY1122/nomikai-arcade-ios`を追加します。
 2. Workflow configurationはRepository rootの`codemagic.yaml`を使用します。
-3. Branchは`codex/nomikai-arcade-ios-release`を選択します。
+3. Branchは`codex/party-arcade-resubmission`を選択します。
 4. App Store Connect integrationは、仕訳スワイプで利用中の`Codemagic Shiwake Swipe`を使用します。
 5. GitHub AppのRepository accessに`nomikai-arcade-ios`を追加します。GitHubがsudo再認証を求めた場合は、所有者本人が認証を完了します。
 6. Code signing identitiesで、Bundle ID `jp.allsunday1122.nomikaiarcade`のApp Store用プロファイル`Nomikai Arcade App Store`とApple Distribution証明書を取得します。
@@ -56,7 +56,7 @@ HTMLがTarget Membershipに入っていない場合、起動時にエラー画�
 
 Target > General:
 
-- Display Name: `呑み処アーケード`
+- Display Name: `リレーアーケード`
 - Minimum Deployments: `iOS 16.0` 以上を推奨
 - Supported Destinations: まずは `iPhone`
 
@@ -81,7 +81,7 @@ GitHub ActionsのXcode 26.5でSimulator BuildとAnalyzeに合格済みです。T
    - タップ、長押し、スワイプ、シェイク系の代替操作が成立する
    - BGMと効果音のオン・オフが独立して動く
    - 画面が縦向きのまま固定される
-   - アプリ終了後もプレイヤー名、戦績、音量設定が残る
+   - アプリ終了後もプレイヤー名、リレーカップ進行、戦績、音量設定が残る
 
 SwiftラッパーはHTMLをApplication Support内の固定パスへコピーし、永続型の`WKWebsiteDataStore.default()`で読み込みます。これにより、同じインストール内で`localStorage`がディスクへ保存されます。
 
@@ -109,8 +109,8 @@ Web Audio、長押し、連続タップ、端末シェイクはSimulatorだけ�
 
 ## App Store申請前の注意
 
-- 年齢制限アンケートでは、アルコールへの言及を正確に回答します。
-- ペナルティは「一口」が中心ですが、過度な飲酒を推奨しない説明をストア本文にも入れます。
+- 年齢制限アンケートは、ビルド2の一般向け内容に合わせて再回答します。
+- 本体、アイコン、スクリーンショット、掲載情報にアルコールや飲酒を促す表現が残っていないことを確認します。
 - `ANALYTICS_URL`は空欄のため、匿名プレイロガーは無効です。
 - Google Fontsの4フォントはOFLに従ってローカル同梱済みです。HTMLからGoogle Fontsへの通信は削除しています。
 - プライバシー実態を変える機能を追加した場合は、`PrivacyInfo.xcprivacy`とApp Store Connectの回答を更新します。

@@ -1,20 +1,34 @@
 # App Review Notes
 
-本アプリは、2〜4人が1台のiPhoneを共有して遊ぶ、日本語のパーティーゲーム集です。
+This build is a substantial redesign in response to the previous Guideline 4.3(b) review.
 
-- アカウント作成、ログイン、課金、広告はありません。
-- 主要機能は起動直後から利用できます。
-- カメラ、マイク、写真、連絡先、位置情報は使用しません。
-- プレイヤー名、戦績、音量設定のみを端末内のWebKit localStorageへ保存します。
-- 分析用URLは未設定で、分析・トラッキング通信は行いません。
-- フォントもアプリ内へ同梱しており、通常動作はオフラインで完結します。
-- 飲酒に関する表現がありますが、飲酒を必須または強制するアプリではありません。ソフトドリンクやノンアルコール飲料でも遊べる旨を掲載情報に明記しています。
+The app is now a general-audience, same-device local multiplayer game collection for 2–4 players. We removed all alcohol, drinking, bar, and drink-penalty content from the app, icon, title, metadata, and game rules.
 
-確認方法：
+New distinctive feature:
 
-1. 起動後、プレイヤー数を2〜4人から選びます。
-2. 必要に応じてプレイヤー名を入力します。
-3. 19種類のゲームから任意のゲームを選択します。
-4. 各ゲーム内に日本語の遊び方が表示されます。
+- “Relay Cup” tournament mode lets players choose 3, 5, or 7 rounds.
+- The app randomly selects different mini-games for each round.
+- Players record the round winner, and the app maintains a persistent cumulative scoreboard.
+- A final champion screen is shown when the tournament is complete.
+- An interrupted tournament can be resumed from the home screen.
 
-テスト用アカウントは不要です。
+Review steps:
+
+1. Launch the app.
+2. Choose 2–4 players and optionally edit player names.
+3. Tap “リレーカップ”.
+4. Select 3, 5, or 7 rounds.
+5. Tap “このゲームを開始”.
+6. After playing, return to the tournament and select the round winner.
+7. Continue until the final cumulative ranking is displayed.
+
+All 19 individual mini-games can also be selected directly from the home screen.
+
+- No account or login is required.
+- There are no purchases, subscriptions, or advertisements.
+- The app does not use the camera, microphone, photos, contacts, or location.
+- Player names, local records, tournament progress, and sound settings are stored only in WebKit localStorage on the device.
+- There is no analytics or tracking.
+- Fonts are bundled in the app, and normal use works offline.
+
+No test account is required.

@@ -21,6 +21,18 @@
 > Color palette: deep purple, vermilion red, warm gold, cream highlights  
 > Constraints: no text, no letters, no numbers, no alcohol container, no people, no trademarked imagery, no watermark, opaque background, square image, strong contrast, avoid excessive detail
 
+## App Icon — Build 2 redesign
+
+- 保存先：`Assets.xcassets/AppIcon.appiconset/AppIcon-1024-resubmission.png`
+- サイズ：1024 × 1024 px
+- 背景：不透明
+- 作成方法：OpenAI組み込み画像生成
+- 作成日：2026-07-29
+
+使用プロンプト：
+
+> Create a polished original iOS app icon for a Japanese same-device local multiplayer party game called Relay Arcade. Show one centered rounded smartphone containing four arcade-style buttons in red, gold, green, and blue, with two relay arrows orbiting the phone and one small gold star. Use an opaque deep indigo-to-violet gradient, a premium dimensional vector-like style, strong contrast, and generous safe padding. No text, people, hands, beverages, drinking vessels, alcohol, bar imagery, lanterns, gambling imagery, trademarks, watermark, or border frame.
+
 ## Fonts
 
 - RocknRoll One Regular：Google Fonts `ofl/rocknrollone`

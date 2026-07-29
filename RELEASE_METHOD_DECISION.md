@@ -1,8 +1,8 @@
 # Release Method Decision
 
-- アプリ：呑み処アーケード
+- アプリ：リレーアーケード
 - 技術：SwiftUI + WKWebView（純正iOS）
-- Version / Build：1.0.0 / 1
+- Version / Build：1.0.0 / 2
 - Bundle ID：`jp.allsunday1122.nomikaiarcade`
 - 対応端末：iPhone専用
 - 最低OS：iOS 16.0
@@ -24,9 +24,10 @@ Notionの標準はExpo／React Nativeアプリに対するEAS Build + EAS Submit
 - App Store Connect ID：`6794847479`
 - App Store配布プロファイル：`Nomikai Arcade App Store`（有効期限：2027-07-26）
 - 署名付きIPA：Codemagicで生成後に記録
-- Upload結果：未実施
-- App Store Connect Build：未作成
+- Build 1 Upload結果：成功
+- Build 1 App Review結果：Guideline 4.3(b)で却下
+- Build 2：一般向け再設計版として再アップロード予定
 
-## 現在の接続ゲート
+## Build 2の経路
 
-非公開GitHubリポジトリをCodemagicの既存GitHub Appへ追加するため、GitHubのsudo再認証が必要。認証完了後に`codemagic.yaml`の`ios-native` Workflowを開始する。
+既存のCodemagic GitHub連携、App Store Connect API連携、配布プロファイルを再利用し、`codex/party-arcade-resubmission`の`ios-native` WorkflowからBuild 2を作成する。

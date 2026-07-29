@@ -1,6 +1,6 @@
 workflows:
   ios-native:
-    name: 呑み処アーケード iOS TestFlight
+    name: リレーアーケード iOS TestFlight
     max_build_duration: 30
     instance_type: mac_mini_m2
     integrations:

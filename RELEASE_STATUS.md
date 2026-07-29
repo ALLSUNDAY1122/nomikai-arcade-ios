@@ -1,13 +1,13 @@
 # Release Status
 
-更新日：2026-07-26
+更新日：2026-07-29
 
 ## 固定情報
 
-- アプリ名：呑み処アーケード
+- アプリ名：リレーアーケード
 - 技術：SwiftUI + WKWebView
 - Version：1.0.0
-- Build：1
+- Build：2
 - Bundle ID：`jp.allsunday1122.nomikaiarcade`
 - 対応：iPhone専用・縦画面
 - Minimum Deployment：iOS 16.0
@@ -15,11 +15,16 @@
 
 ## 現在地
 
-**Apple申請情報・配布プロファイル設定済み／Codemagicリポジトリアクセス認証待ち**
+**Guideline 4.3(b)却下対応中／一般向け再設計とビルド2準備**
 
 ## 完了
 
 - 19ゲーム版HTMLをリリース候補として固定
+- 飲酒を促すルール、文言、酒器アイコンを削除
+- 一般向けの「リレーアーケード」へ表示名を変更
+- 3・5・7ラウンドの「リレーカップ」と累積得点・再開機能を追加
+- App Storeアイコンをスマホ、ゲームボタン、リレー矢印の一般向けデザインへ変更
+- App Store掲載情報、審査メモ、プライバシーポリシーをビルド2向けに改訂
 - SwiftUI / WKWebViewラッパー作成
 - 永続型`WKWebsiteDataStore`と固定ファイルパスによる`localStorage`対応
 - Xcodeプロジェクトと共有Schemeを作成
@@ -42,7 +47,7 @@
 - サポートサイトのビルドとサーバーレンダリングテスト2件に合格
 - サポート／プライバシーサイトを一般公開し、認証なしのHTTP 200を確認
 - Apple DeveloperでExplicit App ID `jp.allsunday1122.nomikaiarcade`を作成
-- App Store Connectに「呑み処アーケード」をVersion 1.0.0で作成
+- App Store ConnectにVersion 1.0.0の既存アプリレコードを作成
 - App Store Connect ID `6794847479`を固定
 - Codemagic用の純正iOS署名・TestFlight設定を追加
 - App Store Connectの説明、キーワード、サポートURL、カテゴリ、年齢区分を保存
@@ -51,9 +56,13 @@
 - App Store用スクリーンショット3枚を1242 × 2688で登録
 - App Store配布プロファイル`Nomikai Arcade App Store`を生成（有効期限：2027-07-26）
 
-## 未完了
+## 再審査前の未完了
 
-- GitHubの再認証後、Codemagicに非公開リポジトリへのアクセスを追加
+- 再審査ブランチをGitHubへpush
+- CodemagicでBuild 2を作成しApp Store ConnectへUpload
+- 新名称と新UIでApp Storeスクリーンショットを撮り直す
+- App Store Connectの名前、説明、キーワード、年齢区分、審査メモを更新
+- サポート／プライバシーサイトを新名称と一般向け内容へ更新
 - Codemagicで作成済みApp Store用プロビジョニングプロファイルを取得
 - Codemagicで署名付きIPAを作成しTestFlightへUpload
 - iPhone Simulatorと実機での全19ゲーム確認
@@ -70,4 +79,4 @@
 - 年齢区分の算出結果は、多くの地域で18+、韓国で19+、旧OS向けグローバル表示で17+。
 - Codemagicの既存GitHub連携は現在`shiwake-swipe-ios`のみ参照可能。`nomikai-arcade-ios`追加にはGitHubのsudo再認証が必要。
 - シェイク、Web Audio、長押し、Safe Area、アプリ更新後の`localStorage`は実機確認が必要。
-- 飲酒を強制しない説明と、ノンアルコール飲料でも遊べる旨を掲載情報へ明記する。
+- Build 1はGuideline 4.3(b)（飲酒ゲーム）で却下。Build 2は飲酒要素を完全に削除し、リレーカップを追加した再設計版。
