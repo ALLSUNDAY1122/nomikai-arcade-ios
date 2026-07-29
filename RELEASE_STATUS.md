@@ -77,6 +77,6 @@
 
 - `jp.allsunday1122.nomikaiarcade`はApple DeveloperでExplicit App IDとして登録済み。
 - 年齢区分の算出結果は、多くの地域で18+、韓国で19+、旧OS向けグローバル表示で17+。
-- Codemagicの既存GitHub連携は現在`shiwake-swipe-ios`のみ参照可能。`nomikai-arcade-ios`追加にはGitHubのsudo再認証が必要。
+- Codemagicの既存GitHub連携へ`nomikai-arcade-ios`を追加済み。Build 2でも同じ連携と署名設定を再利用する。
 - シェイク、Web Audio、長押し、Safe Area、アプリ更新後の`localStorage`は実機確認が必要。
 - Build 1はGuideline 4.3(b)（飲酒ゲーム）で却下。Build 2は飲酒要素を完全に削除し、リレーカップを追加した再設計版。

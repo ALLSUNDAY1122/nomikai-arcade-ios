@@ -29,13 +29,13 @@
 - [x] 430 × 932ブラウザQAで主要画面・localStorageを確認
 - [x] Codemagic申請設定を追加
 - [x] Apple DeveloperでApp Store配布プロファイルを生成
-- [ ] GitHubでCodemagicに`nomikai-arcade-ios`へのアクセスを追加
-- [ ] CodemagicでApp Store用署名ファイルを取得
+- [x] GitHubでCodemagicに`nomikai-arcade-ios`へのアクセスを追加
+- [x] CodemagicでApp Store用署名ファイルを取得
 - [x] `xcodebuild -list`成功（GitHub Actions / Xcode 26.5）
 - [x] Simulator向けBuild成功（GitHub Actions / iOS Simulator SDK 26.5）
 - [x] Analyze成功（GitHub Actions / Xcode 26.5）
-- [ ] 署名付きIPA生成成功
-- [ ] App Store Connect Upload成功
+- [x] Build 1の署名付きIPA生成・App Store Connect Upload成功
+- [ ] Build 2の署名付きIPA生成・App Store Connect Upload成功
 
 ## D. 内部TestFlight
 
