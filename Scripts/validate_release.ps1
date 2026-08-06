@@ -24,7 +24,7 @@ $requiredFiles = @(
     'ContentView.swift',
     'nomikai-arcade.html',
     'PrivacyInfo.xcprivacy',
-    'Assets.xcassets\AppIcon.appiconset\AppIcon-1024-resubmission.png',
+    'Assets.xcassets\AppIcon.appiconset\AppIcon-1024.png',
     'NomikaiArcade.xcodeproj\project.pbxproj',
     'NomikaiArcade.xcodeproj\xcshareddata\xcschemes\NomikaiArcade.xcscheme',
     'Fonts\RocknRollOne-Regular.ttf',
@@ -58,9 +58,7 @@ $forbiddenDrinkInstructions = @(
     (Text-FromCodePoints @(0x7F70, 0x3068, 0x3057, 0x3066, 0x98F2))
 )
 $forbiddenFound = @($forbiddenDrinkInstructions | Where-Object { $html.Contains($_) })
-$relayCup = Text-FromCodePoints @(0x30EA, 0x30EC, 0x30FC, 0x30AB, 0x30C3, 0x30D7)
 Assert-True ($forbiddenFound.Count -eq 0) 'A direct drinking instruction remains in the app UI'
-Assert-True ($html.Contains($relayCup)) 'Relay Cup feature is missing'
 Assert-True ($html.Contains((Text-FromCodePoints @(0x3006, 0x306B, 0x3069, 0x3046, 0x305E)))) 'Closing Dish feature is missing'
 
 $plistPath = Join-Path $project 'PrivacyInfo.xcprivacy'
@@ -70,7 +68,7 @@ try {
     $errors.Add("PrivacyInfo.xcprivacy is not valid XML: $($_.Exception.Message)")
 }
 
-$iconPath = Join-Path $project 'Assets.xcassets\AppIcon.appiconset\AppIcon-1024-resubmission.png'
+$iconPath = Join-Path $project 'Assets.xcassets\AppIcon.appiconset\AppIcon-1024.png'
 if (Test-Path -LiteralPath $iconPath) {
     Add-Type -AssemblyName System.Drawing
     $icon = [System.Drawing.Image]::FromFile($iconPath)
