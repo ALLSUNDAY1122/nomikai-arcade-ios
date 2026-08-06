@@ -81,7 +81,7 @@ GitHub ActionsのXcode 26.5でSimulator BuildとAnalyzeに合格済みです。T
    - タップ、長押し、スワイプ、シェイク系の代替操作が成立する
    - BGMと効果音のオン・オフが独立して動く
    - 画面が縦向きのまま固定される
-   - アプリ終了後もプレイヤー名、リレーカップ進行、戦績、音量設定が残る
+   - アプリ終了後もプレイヤー名、ゲーム記録、戦績、音量設定が残る
 
 SwiftラッパーはHTMLをApplication Support内の固定パスへコピーし、永続型の`WKWebsiteDataStore.default()`で読み込みます。これにより、同じインストール内で`localStorage`がディスクへ保存されます。
 

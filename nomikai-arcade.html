@@ -343,7 +343,7 @@ input{font-family:inherit;}
 .tag .svgi{vertical-align:-.15em;margin-right:2px;}
 
 /* ---------- 追加ゲームUI ---------- */
-.buzzer{display:flex;align-items:center;gap:10px;width:100%;padding:16px;margin-bottom:10px;border-radius:16px;font-size:17px;font-weight:900;color:#fff;transition:transform .08s, opacity .2s;box-shadow:0 4px 0 rgba(0,0,0,.35);}
+.buzzer{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:84px;padding:22px 18px;margin-bottom:12px;border-radius:18px;font-size:20px;font-weight:900;color:#fff;transition:transform .08s, opacity .2s;box-shadow:0 5px 0 rgba(0,0,0,.35);}
 .buzzer:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.35);}
 .bz0{background:linear-gradient(180deg,#ffcb5e,#d99b25);color:#3a2c08;}
 .bz1{background:linear-gradient(180deg,#f2634d,#c73e2b);}
@@ -1382,11 +1382,10 @@ GAMES.bomb = {
       </div>
       <button class="big-btn" id="go">スタート</button>`);
     $$('.level-btn').forEach(b => b.onclick = () => { SFX.tap(); self.bombs = +b.dataset.b; self.start(); });
-    $('#go').onclick = () => { SFX.tap(); play(); };
-    const play = () => {
+    function play(){
       const bombs = new Set(shuffle(Array.from({length:25},(_,i)=>i+1)).slice(0, self.bombs));
       let opened = 0, turn = 0, ended = false;
-      frame(this.name, `
+      frame(self.name, `
         <div class="turn-badge"><span><span class="em" id="tav">${avatarOf(P[0])}</span><b id="tn">${esc(P[0])}</b>&nbsp;さん、好きなマスを開けて</span></div>
         <div class="danger-wrap">
           <div class="danger-label"><span>危険度</span><b id="dp">${Math.round(self.bombs/25*100)}%</b></div>
@@ -1480,7 +1479,9 @@ GAMES.bomb = {
         $('#tn').textContent = P[turn]; $('#tav').innerHTML = avatarOf(P[turn]);
         updateDanger();
       };
-    };
+    }
+    const startButton = $('#go');
+    if(startButton) startButton.addEventListener('click', () => { SFX.tap(); play(); });
   }
 };
 
@@ -1877,7 +1878,7 @@ GAMES.twister = {
     const renderPick = () => {
       frame(this.name, `
         <div class="rules">
-          <div class="rl"><span class="ri">${IC.twist(16)}</span><span>指令された<b>光る円</b>を、指で押さえて<b>そのままキープ</b>。交互に指が増えていく。</span></div>
+          <div class="rl"><span class="ri">${IC.twist(16)}</span><span>指令された<b>光る円</b>を、指で押さえて<b>そのままキープ</b>。交互に増え、1人<b>5箇所</b>まで押さえます。</span></div>
           <div class="rl"><span class="ri">${IC.users(16)}</span><span>円は画面のあちこち——<b>腕が交差して2人の距離はゼロに</b>。</span></div>
           <div class="rl"><span class="ri">${IC.burst(16)}</span><span>指を離す・円からズレる・<b>6秒以内に届かない</b>と負け!最後は全員で10秒耐久。</span></div>
         </div>
@@ -1927,7 +1928,7 @@ GAMES.twister = {
       const lockedDots = new Set();
       let phase = 'idle';          // idle -> cmd -> final -> done
       let target = -1, owner = 'a', step = 0, cmdTimer = null, cmdLeft = 0, finalIv = null;
-      const order = ['a','b','a','b'];
+      const order = ['a','b','a','b','a','b','a','b','a','b'];
       const ownColor = {a:'var(--pink)', b:'var(--blue)'};
 
       const stopAll = () => { ac.abort(); clearTimers(); if(cmdTimer) clearInterval(cmdTimer); if(finalIv) clearInterval(finalIv); };
