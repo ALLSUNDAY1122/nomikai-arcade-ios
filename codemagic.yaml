@@ -26,11 +26,11 @@ workflows:
           grep -q '<div class="lantern"><i></i><span>み</span></div>' nomikai-arcade.html
           grep -q '<div class="lantern"><i></i><span>処</span></div>' nomikai-arcade.html
           if grep -q '〆にどうぞ' nomikai-arcade.html; then
-            echo 'FAIL: removed closing copy is still present'
+            echo 'FAIL: removed closing copy is still present in source HTML'
             exit 1
           fi
           grep -q 'INFOPLIST_KEY_CFBundleDisplayName = "呑み処アーケード";' NomikaiArcade.xcodeproj/project.pbxproj
-          echo 'PASS: 2026-08-18 UI/name contract is present.'
+          echo 'PASS: source UI/name contract is present.'
       - name: Set App Store build number
         script: |
           cd "$CM_BUILD_DIR"
@@ -42,8 +42,8 @@ workflows:
           count = text.count(old)
           if count != 2:
               raise SystemExit(f'Expected two project build-number entries, found {count}')
-          p.write_text(text.replace(old, 'CURRENT_PROJECT_VERSION = 5;'), encoding='utf-8')
-          print('PASS: App Store build number set to 5')
+          p.write_text(text.replace(old, 'CURRENT_PROJECT_VERSION = 6;'), encoding='utf-8')
+          print('PASS: App Store build number set to 6')
           PY
       - name: Verify Xcode project
         script: |
@@ -57,6 +57,28 @@ workflows:
           xcode-project build-ipa \
             --project "$CM_BUILD_DIR/$XCODE_PROJECT" \
             --scheme "$XCODE_SCHEME"
+      - name: Verify UI inside signed IPA
+        script: |
+          cd "$CM_BUILD_DIR"
+          IPA="$(find build/ios/ipa -name '*.ipa' -type f | head -1)"
+          test -n "$IPA" -a -f "$IPA"
+          rm -rf /tmp/nomikai-ipa-check
+          mkdir -p /tmp/nomikai-ipa-check
+          unzip -q "$IPA" -d /tmp/nomikai-ipa-check
+          APP="$(find /tmp/nomikai-ipa-check/Payload -maxdepth 1 -name '*.app' -type d | head -1)"
+          test -n "$APP" -a -d "$APP"
+          HTML="$APP/nomikai-arcade.html"
+          test -f "$HTML"
+          grep -q '<h1 class="site-title">呑み処アーケード</h1>' "$HTML"
+          grep -q '<div class="lantern-row">' "$HTML"
+          grep -q '<div class="lantern"><i></i><span>呑</span></div>' "$HTML"
+          grep -q '<div class="lantern"><i></i><span>み</span></div>' "$HTML"
+          grep -q '<div class="lantern"><i></i><span>処</span></div>' "$HTML"
+          if grep -q '〆にどうぞ' "$HTML"; then
+            echo 'FAIL: removed closing copy is still present in signed IPA'
+            exit 1
+          fi
+          echo 'PASS: signed IPA contains lantern header and does not contain removed closing copy.'
     artifacts:
       - build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log
