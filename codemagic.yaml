@@ -16,6 +16,35 @@ workflows:
         XCODE_SCHEME: "NomikaiArcade"
       xcode: latest
     scripts:
+      - name: Verify updated release UI contract
+        script: |
+          cd "$CM_BUILD_DIR"
+          grep -q '<title>呑み処アーケード</title>' nomikai-arcade.html
+          grep -q '<h1 class="site-title">呑み処アーケード</h1>' nomikai-arcade.html
+          grep -q '<div class="lantern-row">' nomikai-arcade.html
+          grep -q '<div class="lantern"><i></i><span>呑</span></div>' nomikai-arcade.html
+          grep -q '<div class="lantern"><i></i><span>み</span></div>' nomikai-arcade.html
+          grep -q '<div class="lantern"><i></i><span>処</span></div>' nomikai-arcade.html
+          if grep -q '〆にどうぞ' nomikai-arcade.html; then
+            echo 'FAIL: removed closing copy is still present'
+            exit 1
+          fi
+          grep -q 'INFOPLIST_KEY_CFBundleDisplayName = "呑み処アーケード";' NomikaiArcade.xcodeproj/project.pbxproj
+          echo 'PASS: 2026-08-18 UI/name contract is present.'
+      - name: Set App Store build number
+        script: |
+          cd "$CM_BUILD_DIR"
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('NomikaiArcade.xcodeproj/project.pbxproj')
+          text = p.read_text(encoding='utf-8')
+          old = 'CURRENT_PROJECT_VERSION = 1;'
+          count = text.count(old)
+          if count != 2:
+              raise SystemExit(f'Expected two project build-number entries, found {count}')
+          p.write_text(text.replace(old, 'CURRENT_PROJECT_VERSION = 5;'), encoding='utf-8')
+          print('PASS: App Store build number set to 5')
+          PY
       - name: Verify Xcode project
         script: |
           xcodebuild -list \
