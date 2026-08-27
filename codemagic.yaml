@@ -35,6 +35,21 @@ workflows:
         script: |
           cd "$CM_BUILD_DIR"
           pod install --repo-update
+      - name: Disable Xcode user script sandbox for CocoaPods
+        script: |
+          cd "$CM_BUILD_DIR"
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('NomikaiArcade.xcodeproj/project.pbxproj')
+          text = p.read_text(encoding='utf-8')
+          old = 'ENABLE_USER_SCRIPT_SANDBOXING = YES;'
+          count = text.count(old)
+          if count < 1:
+              raise SystemExit('Expected at least one ENABLE_USER_SCRIPT_SANDBOXING = YES setting')
+          text = text.replace(old, 'ENABLE_USER_SCRIPT_SANDBOXING = NO;')
+          p.write_text(text, encoding='utf-8')
+          print(f'PASS: disabled user script sandboxing in {count} build settings')
+          PY
       - name: Set Build 7 and generated Info.plist ad keys
         script: |
           cd "$CM_BUILD_DIR"
