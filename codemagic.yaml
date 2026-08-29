@@ -16,7 +16,7 @@ workflows:
         XCODE_SCHEME: "NomikaiArcade"
       xcode: latest
     scripts:
-      - name: Verify release UI and ad contract
+      - name: Verify release UI, ad and consent contract
         script: |
           cd "$CM_BUILD_DIR"
           grep -q '<title>呑み処アーケード</title>' nomikai-arcade.html
@@ -27,11 +27,16 @@ workflows:
             exit 1
           fi
           grep -q 'import GoogleMobileAds' NomikaiArcadeApp.swift
+          grep -q 'import UserMessagingPlatform' NomikaiArcadeApp.swift
+          grep -q 'requestConsentInfoUpdate' NomikaiArcadeApp.swift
+          grep -q 'loadAndPresentIfRequired' NomikaiArcadeApp.swift
+          grep -q 'ConsentInformation.shared.canRequestAds' NomikaiArcadeApp.swift
+          grep -q '広告・プライバシー' NomikaiArcadeApp.swift
           grep -q 'ca-app-pub-3940256099942544/3986624511' NomikaiArcadeApp.swift
           grep -q "document.querySelector('.site-title')" NomikaiArcadeApp.swift
           grep -q '今夜のおすすめ  ・  PR' NomikaiArcadeApp.swift
-          echo 'PASS: home-only izakaya native-ad contract is present.'
-      - name: Install Google Mobile Ads SDK
+          echo 'PASS: home-only native ad is gated by UMP consent.'
+      - name: Install Google Mobile Ads and UMP SDKs
         script: |
           cd "$CM_BUILD_DIR"
           pod install --repo-update
@@ -50,7 +55,7 @@ workflows:
           p.write_text(text, encoding='utf-8')
           print(f'PASS: disabled user script sandboxing in {count} build settings')
           PY
-      - name: Set Build 7 and generated Info.plist ad keys
+      - name: Set Build 8 and generated Info.plist ad keys
         script: |
           cd "$CM_BUILD_DIR"
           python3 - <<'PY'
@@ -61,14 +66,14 @@ workflows:
           count = text.count(old)
           if count != 2:
               raise SystemExit(f'Expected two project build-number entries, found {count}')
-          text = text.replace(old, 'CURRENT_PROJECT_VERSION = 7;')
+          text = text.replace(old, 'CURRENT_PROJECT_VERSION = 8;')
           anchor = 'INFOPLIST_KEY_CFBundleDisplayName = "呑み処アーケード";'
           if text.count(anchor) != 2:
               raise SystemExit('Expected two CFBundleDisplayName anchors')
           replacement = anchor + '\n\t\t\t\tINFOPLIST_KEY_GADApplicationIdentifier = "ca-app-pub-3940256099942544~1458002511";\n\t\t\t\tINFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;'
           text = text.replace(anchor, replacement)
           p.write_text(text, encoding='utf-8')
-          print('PASS: Build 7 + test AdMob app id + export compliance keys set')
+          print('PASS: Build 8 + test AdMob app id + export compliance keys set')
           PY
       - name: Verify Xcode workspace
         script: |
@@ -103,7 +108,9 @@ workflows:
           PLIST="$APP/Info.plist"
           /usr/libexec/PlistBuddy -c 'Print :GADApplicationIdentifier' "$PLIST" | grep -q 'ca-app-pub-3940256099942544~1458002511'
           /usr/libexec/PlistBuddy -c 'Print :ITSAppUsesNonExemptEncryption' "$PLIST" | grep -q 'false'
-          echo 'PASS: signed IPA contains corrected UI and AdMob/TestFlight metadata.'
+          test -d "$APP/GoogleMobileAdsResources.bundle"
+          test -d "$APP/UserMessagingPlatformResources.bundle"
+          echo 'PASS: signed IPA contains corrected UI, AdMob SDK and UMP resources.'
     artifacts:
       - build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log
