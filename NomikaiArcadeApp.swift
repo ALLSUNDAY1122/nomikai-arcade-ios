@@ -8,38 +8,36 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
     private let privacyConsent = PrivacyConsentCoordinator()
     private lazy var sponsorAds = SponsorAdOverlayController(
         onPrivacyOptions: { [weak self] in
-            self?.privacyConsent.presentPrivacyOptions()
+            self?.presentPrivacyOptionsIfPossible()
         },
         isPrivacyOptionsRequired: {
             ConsentInformation.shared.privacyOptionsRequirementStatus == .required
         }
     )
+
     private var didRequestConsentThisLaunch = false
     private var didStartAds = false
+    private var consentBootstrapWorkItem: DispatchWorkItem?
 
     func application(
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
     ) -> Bool {
+        // App content must be allowed to boot independently from ad/consent SDKs.
         true
     }
 
     func applicationDidBecomeActive(_ application: UIApplication) {
-        guard !didRequestConsentThisLaunch else {
-            if didStartAds { sponsorAds.start() }
+        if didStartAds {
+            sponsorAds.start()
             return
         }
-        didRequestConsentThisLaunch = true
-
-        privacyConsent.gatherConsentAndStartIfAllowed { [weak self] in
-            guard let self, !self.didStartAds else { return }
-            self.didStartAds = true
-            MobileAds.shared.start()
-            self.sponsorAds.start()
-        }
+        scheduleConsentBootstrap()
     }
 
     func applicationWillResignActive(_ application: UIApplication) {
+        consentBootstrapWorkItem?.cancel()
+        consentBootstrapWorkItem = nil
         sponsorAds.pause()
     }
 
@@ -48,6 +46,60 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         supportedInterfaceOrientationsFor window: UIWindow?
     ) -> UIInterfaceOrientationMask {
         .portrait
+    }
+
+    private func scheduleConsentBootstrap(after delay: TimeInterval = 1.5) {
+        guard !didRequestConsentThisLaunch, consentBootstrapWorkItem == nil else { return }
+
+        let work = DispatchWorkItem { [weak self] in
+            guard let self else { return }
+            self.consentBootstrapWorkItem = nil
+
+            guard UIApplication.shared.applicationState == .active else { return }
+            guard let presenter = self.activePresenter() else {
+                self.scheduleConsentBootstrap(after: 0.5)
+                return
+            }
+
+            self.didRequestConsentThisLaunch = true
+            self.privacyConsent.gatherConsentAndStartIfAllowed(from: presenter) { [weak self] in
+                guard let self, !self.didStartAds else { return }
+                self.didStartAds = true
+                MobileAds.shared.start()
+                self.sponsorAds.start()
+            }
+        }
+
+        consentBootstrapWorkItem = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: work)
+    }
+
+    private func presentPrivacyOptionsIfPossible() {
+        guard let presenter = activePresenter() else { return }
+        privacyConsent.presentPrivacyOptions(from: presenter)
+    }
+
+    private func activePresenter() -> UIViewController? {
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        let window = scenes.flatMap(\.windows).first { $0.isKeyWindow }
+            ?? scenes.flatMap(\.windows).first
+        guard let root = window?.rootViewController else { return nil }
+        return topPresenter(from: root)
+    }
+
+    private func topPresenter(from controller: UIViewController) -> UIViewController {
+        if let presented = controller.presentedViewController {
+            return topPresenter(from: presented)
+        }
+        if let navigation = controller as? UINavigationController,
+           let visible = navigation.visibleViewController {
+            return topPresenter(from: visible)
+        }
+        if let tab = controller as? UITabBarController,
+           let selected = tab.selectedViewController {
+            return topPresenter(from: selected)
+        }
+        return controller
     }
 }
 
@@ -62,39 +114,47 @@ struct NomikaiArcadeApp: App {
     }
 }
 
-@MainActor
 private final class PrivacyConsentCoordinator {
     private var completionFired = false
 
-    func gatherConsentAndStartIfAllowed(onReady: @escaping () -> Void) {
+    func gatherConsentAndStartIfAllowed(
+        from presenter: UIViewController,
+        onReady: @escaping () -> Void
+    ) {
         completionFired = false
         let parameters = RequestParameters()
 
-        ConsentInformation.shared.requestConsentInfoUpdate(with: parameters) { [weak self] requestError in
-            guard let self else { return }
-            Task { @MainActor in
+        ConsentInformation.shared.requestConsentInfoUpdate(with: parameters) { [weak self, weak presenter] requestError in
+            DispatchQueue.main.async {
+                guard let self else { return }
+
                 if let requestError {
                     print("Nomidokoro UMP consent info update failed: \(requestError.localizedDescription)")
                     self.finishIfAdsAllowed(onReady)
                     return
                 }
 
-                do {
-                    try await ConsentForm.loadAndPresentIfRequired(from: nil)
-                } catch {
-                    print("Nomidokoro UMP consent form failed: \(error.localizedDescription)")
+                guard let presenter else {
+                    print("Nomidokoro UMP skipped: presenter disappeared before consent form")
+                    self.finishIfAdsAllowed(onReady)
+                    return
                 }
 
-                self.finishIfAdsAllowed(onReady)
+                ConsentForm.loadAndPresentIfRequired(from: presenter) { [weak self] formError in
+                    DispatchQueue.main.async {
+                        if let formError {
+                            print("Nomidokoro UMP consent form failed: \(formError.localizedDescription)")
+                        }
+                        self?.finishIfAdsAllowed(onReady)
+                    }
+                }
             }
         }
     }
 
-    func presentPrivacyOptions() {
-        Task { @MainActor in
-            do {
-                try await ConsentForm.presentPrivacyOptionsForm(from: nil)
-            } catch {
+    func presentPrivacyOptions(from presenter: UIViewController) {
+        ConsentForm.presentPrivacyOptionsForm(from: presenter) { error in
+            if let error {
                 print("Nomidokoro privacy options failed: \(error.localizedDescription)")
             }
         }
@@ -114,7 +174,6 @@ private final class SponsorAdOverlayController: NSObject, NativeAdLoaderDelegate
     private let isPrivacyOptionsRequired: () -> Bool
 
     private weak var webView: WKWebView?
-    private weak var hostView: UIView?
     private var overlay: UIView?
     private var privacyButton: UIButton?
     private var nativeAdView: NativeAdView?
@@ -152,7 +211,6 @@ private final class SponsorAdOverlayController: NSObject, NativeAdLoaderDelegate
             }
 
             self.webView = foundWebView
-            self.hostView = root.view
             self.installOverlayIfNeeded(on: root.view)
             self.loadAdIfNeeded(rootViewController: root)
             self.refreshHomeState()
@@ -340,10 +398,7 @@ private final class SponsorAdOverlayController: NSObject, NativeAdLoaderDelegate
 
         webView.evaluateJavaScript("Boolean(document.querySelector('.site-title'))") { [weak self] value, _ in
             guard let self else { return }
-            let home = (value as? Bool) ?? false
-            if self.isHome != home {
-                self.isHome = home
-            }
+            self.isHome = (value as? Bool) ?? false
             self.applyVisibility()
         }
     }
@@ -362,9 +417,7 @@ private final class SponsorAdOverlayController: NSObject, NativeAdLoaderDelegate
 
     private func activeRootViewController() -> UIViewController? {
         let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
-        let window = scenes
-            .flatMap(\.windows)
-            .first { $0.isKeyWindow }
+        let window = scenes.flatMap(\.windows).first { $0.isKeyWindow }
             ?? scenes.flatMap(\.windows).first
         return window?.rootViewController
     }
