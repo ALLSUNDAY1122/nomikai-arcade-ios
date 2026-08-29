@@ -6,7 +6,7 @@
 - サブタイトル：みんなで遊べる宴会ゲーム19選
 - Bundle ID：`jp.allsunday1122.nomikaiarcade`
 - App Store Connect ID：`6794847479`
-- Version / Build：1.0.0 / 1
+- Version：1.0.0
 - 主カテゴリ：ゲーム
 - ゲームサブカテゴリ：カジュアル、ファミリー
 - 副カテゴリ：エンターテインメント
@@ -48,11 +48,13 @@
 
 BGMと効果音は個別に切り替え可能。プレイヤー名、戦績、音量設定は端末内に保存されます。
 
+ホーム画面には「PR」表示付きのスポンサー広告を1枠表示します。ゲームを選んだ後のプレイ画面には広告を表示しません。
+
 お酒を飲まない場でも、ソフトドリンクやノンアルコール飲料で遊べます。飲酒を伴う場合は、年齢と体調に配慮し、無理のない範囲で楽しんでください。
 
 ## キーワード案
 
-宴会,飲み会,パーティー,ゲーム,ワードウルフ,王様ゲーム,罰ゲーム,二次会,友達,カップル
+宴会,飲み会,パーティー,ゲーム,ワードウルフ,王様ゲーム,二次会,友達,カップル
 
 ## スクリーンショット見出し案
 
@@ -66,18 +68,28 @@ BGMと効果音は個別に切り替え可能。プレイヤー名、戦績、�
 
 - サポートURL：`https://nomikai-arcade-support.bon110159.chatgpt.site/`
 - プライバシーポリシーURL：`https://nomikai-arcade-support.bon110159.chatgpt.site/privacy`
-- 公開確認：認証なしのHTTP 200を確認済み
 - マーケティングURL：任意・未設定
 
 ## 審査回答の方針
 
 - ログイン：不要
 - 課金：なし
-- 広告：なし
-- データ収集：なし
-- トラッキング：なし
+- 広告：あり。ホーム画面のネイティブ広告1枠のみ。ゲーム中・全画面広告なし
+- 広告SDK：Google Mobile Ads SDK
+- 同意管理：Google User Messaging Platform（UMP）。広告リクエストは `canRequestAds` 確認後のみ
+- ゲームデータ：プレイヤー名・戦績・音量設定を端末内保存。運営者サーバーへの送信なし
+- 第三者SDKデータ：Google Mobile Ads SDKの実態に合わせてApp Store Connect Privacy回答を更新する
 - カメラ・マイク・位置情報：不使用
-- 暗号化：OS標準HTTPS以外の独自暗号化なし。通常動作は外部通信なし
+- 暗号化：OS標準HTTPS以外の独自暗号化なし
 - 年齢区分：アルコールへの言及を正確に回答し、App Store Connectの算出結果に従う
 - App Store Connect算出結果：多くの地域で18+、韓国で19+、旧OS向けグローバル表示で17+
-- プライバシー表示：データの収集なし（公開済み）
+- 飲酒強制：なし。ソフトドリンク・ノンアルコールでも遊べる旨を明示
+
+## 本番申請前の残件
+
+- Google AdMob本番アプリID・Native広告ユニットIDへ交換しread-back
+- AdMob Privacy & messagingで必要なメッセージを公開
+- 広告カテゴリ設定を確認し、成人向け・アルコール等の不適切なカテゴリを必要に応じてブロック
+- App Store ConnectのApp Privacy回答をGoogle Mobile Ads SDKのデータ開示に合わせて更新
+- 公開中のPrivacy Policyページを本ファイルと同内容へ更新
+- 最終BuildでPrivacy Manifest/Xcode privacy reportを確認
