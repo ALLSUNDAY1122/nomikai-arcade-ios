@@ -2,20 +2,41 @@ import SwiftUI
 import UIKit
 import WebKit
 import GoogleMobileAds
+import UserMessagingPlatform
 
 final class AppDelegate: NSObject, UIApplicationDelegate {
-    private let sponsorAds = SponsorAdOverlayController()
+    private let privacyConsent = PrivacyConsentCoordinator()
+    private lazy var sponsorAds = SponsorAdOverlayController(
+        onPrivacyOptions: { [weak self] in
+            self?.privacyConsent.presentPrivacyOptions()
+        },
+        isPrivacyOptionsRequired: {
+            ConsentInformation.shared.privacyOptionsRequirementStatus == .required
+        }
+    )
+    private var didRequestConsentThisLaunch = false
+    private var didStartAds = false
 
     func application(
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
     ) -> Bool {
-        MobileAds.shared.start()
-        return true
+        true
     }
 
     func applicationDidBecomeActive(_ application: UIApplication) {
-        sponsorAds.start()
+        guard !didRequestConsentThisLaunch else {
+            if didStartAds { sponsorAds.start() }
+            return
+        }
+        didRequestConsentThisLaunch = true
+
+        privacyConsent.gatherConsentAndStartIfAllowed { [weak self] in
+            guard let self, !self.didStartAds else { return }
+            self.didStartAds = true
+            MobileAds.shared.start()
+            self.sponsorAds.start()
+        }
     }
 
     func applicationWillResignActive(_ application: UIApplication) {
@@ -41,18 +62,72 @@ struct NomikaiArcadeApp: App {
     }
 }
 
+@MainActor
+private final class PrivacyConsentCoordinator {
+    private var completionFired = false
+
+    func gatherConsentAndStartIfAllowed(onReady: @escaping () -> Void) {
+        completionFired = false
+        let parameters = RequestParameters()
+
+        ConsentInformation.shared.requestConsentInfoUpdate(with: parameters) { [weak self] requestError in
+            guard let self else { return }
+            Task { @MainActor in
+                if let requestError {
+                    print("Nomidokoro UMP consent info update failed: \(requestError.localizedDescription)")
+                    self.finishIfAdsAllowed(onReady)
+                    return
+                }
+
+                do {
+                    try await ConsentForm.loadAndPresentIfRequired(from: nil)
+                } catch {
+                    print("Nomidokoro UMP consent form failed: \(error.localizedDescription)")
+                }
+
+                self.finishIfAdsAllowed(onReady)
+            }
+        }
+    }
+
+    func presentPrivacyOptions() {
+        Task { @MainActor in
+            do {
+                try await ConsentForm.presentPrivacyOptionsForm(from: nil)
+            } catch {
+                print("Nomidokoro privacy options failed: \(error.localizedDescription)")
+            }
+        }
+    }
+
+    private func finishIfAdsAllowed(_ onReady: @escaping () -> Void) {
+        guard !completionFired, ConsentInformation.shared.canRequestAds else { return }
+        completionFired = true
+        onReady()
+    }
+}
+
 private final class SponsorAdOverlayController: NSObject, NativeAdLoaderDelegate, NativeAdDelegate {
     private static let testNativeAdUnitID = "ca-app-pub-3940256099942544/3986624511"
     private let adHeight: CGFloat = 132
+    private let onPrivacyOptions: () -> Void
+    private let isPrivacyOptionsRequired: () -> Bool
 
     private weak var webView: WKWebView?
     private weak var hostView: UIView?
     private var overlay: UIView?
+    private var privacyButton: UIButton?
     private var nativeAdView: NativeAdView?
     private var adLoader: AdLoader?
     private var timer: Timer?
     private var loadedAd: NativeAd?
     private var isHome = false
+
+    init(onPrivacyOptions: @escaping () -> Void, isPrivacyOptionsRequired: @escaping () -> Bool) {
+        self.onPrivacyOptions = onPrivacyOptions
+        self.isPrivacyOptionsRequired = isPrivacyOptionsRequired
+        super.init()
+    }
 
     func start() {
         guard timer == nil else { return }
@@ -85,7 +160,10 @@ private final class SponsorAdOverlayController: NSObject, NativeAdLoaderDelegate
     }
 
     private func loadAdIfNeeded(rootViewController: UIViewController) {
-        guard loadedAd == nil, adLoader == nil else { return }
+        guard ConsentInformation.shared.canRequestAds,
+              loadedAd == nil,
+              adLoader == nil else { return }
+
         let loader = AdLoader(
             adUnitID: Self.testNativeAdUnitID,
             rootViewController: rootViewController,
@@ -139,9 +217,21 @@ private final class SponsorAdOverlayController: NSObject, NativeAdLoaderDelegate
         eyebrow.font = .systemFont(ofSize: 10, weight: .bold)
         eyebrow.textColor = UIColor(red: 242/255, green: 179/255, blue: 61/255, alpha: 1)
         card.addSubview(eyebrow)
+
+        let privacy = UIButton(type: .system)
+        privacy.translatesAutoresizingMaskIntoConstraints = false
+        privacy.setTitle("広告・プライバシー", for: .normal)
+        privacy.titleLabel?.font = .systemFont(ofSize: 9, weight: .semibold)
+        privacy.setTitleColor(UIColor(red: 180/255, green: 172/255, blue: 202/255, alpha: 1), for: .normal)
+        privacy.addTarget(self, action: #selector(openPrivacyOptions), for: .touchUpInside)
+        privacy.isHidden = true
+        card.addSubview(privacy)
+
         NSLayoutConstraint.activate([
             eyebrow.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 14),
-            eyebrow.topAnchor.constraint(equalTo: card.topAnchor, constant: 8)
+            eyebrow.topAnchor.constraint(equalTo: card.topAnchor, constant: 8),
+            privacy.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -12),
+            privacy.centerYAnchor.constraint(equalTo: eyebrow.centerYAnchor)
         ])
 
         let adView = NativeAdView()
@@ -221,7 +311,12 @@ private final class SponsorAdOverlayController: NSObject, NativeAdLoaderDelegate
         adView.callToActionView = cta
 
         overlay = card
+        privacyButton = privacy
         nativeAdView = adView
+    }
+
+    @objc private func openPrivacyOptions() {
+        onPrivacyOptions()
     }
 
     private func populate(_ ad: NativeAd) {
@@ -248,8 +343,8 @@ private final class SponsorAdOverlayController: NSObject, NativeAdLoaderDelegate
             let home = (value as? Bool) ?? false
             if self.isHome != home {
                 self.isHome = home
-                self.applyVisibility()
             }
+            self.applyVisibility()
         }
     }
 
@@ -257,6 +352,7 @@ private final class SponsorAdOverlayController: NSObject, NativeAdLoaderDelegate
         guard let overlay, let webView else { return }
         let shouldShow = isHome && loadedAd != nil
         overlay.isHidden = !shouldShow
+        privacyButton?.isHidden = !isPrivacyOptionsRequired()
 
         var contentInset = webView.scrollView.contentInset
         contentInset.bottom = shouldShow ? adHeight + 18 : 0
