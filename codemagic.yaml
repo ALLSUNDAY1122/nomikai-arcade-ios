@@ -54,7 +54,7 @@ workflows:
               raise SystemExit('Production ADMOB_NATIVE_AD_UNIT_ID is not configured')
           print('PASS: production AdMob identifiers are configured')
           PY
-      - name: Apply production Native Ad Unit ID
+      - name: Configure TestFlight-safe and production Native Ad IDs
         script: |
           cd "$CM_BUILD_DIR"
           python3 - <<'PY'
@@ -64,11 +64,24 @@ workflows:
           text=p.read_text(encoding='utf-8')
           test='ca-app-pub-3940256099942544/3986624511'
           prod=os.environ['ADMOB_NATIVE_AD_UNIT_ID']
-          count=text.count(test)
-          if count != 1:
-              raise SystemExit(f'Expected one Google native test ID in source, found {count}')
-          p.write_text(text.replace(test,prod),encoding='utf-8')
-          print('PASS: production native ad unit injected')
+          old=f'private static let testNativeAdUnitID = "{test}"'
+          new=f'''private static let testNativeAdUnitID = "{test}"
+    private static let productionNativeAdUnitID = "{prod}"
+    private static var activeNativeAdUnitID: String {{
+        // TestFlight receipts are sandbox receipts. Never generate real-ad traffic from testers.
+        if Bundle.main.appStoreReceiptURL?.lastPathComponent == "sandboxReceipt" {{
+            return testNativeAdUnitID
+        }}
+        return productionNativeAdUnitID
+    }}'''
+          if text.count(old) != 1:
+              raise SystemExit('Expected exactly one native ad ID declaration')
+          text=text.replace(old,new)
+          if text.count('adUnitID: Self.testNativeAdUnitID') != 1:
+              raise SystemExit('Expected exactly one native ad loader reference')
+          text=text.replace('adUnitID: Self.testNativeAdUnitID','adUnitID: Self.activeNativeAdUnitID')
+          p.write_text(text,encoding='utf-8')
+          print('PASS: TestFlight uses Google test Native Ad; App Store uses production Native Ad')
           PY
       - name: Install Google Mobile Ads and UMP SDKs
         script: |
@@ -146,7 +159,10 @@ workflows:
           /usr/libexec/PlistBuddy -c 'Print :ITSAppUsesNonExemptEncryption' "$PLIST" | grep -q 'false'
           test -d "$APP/GoogleMobileAdsResources.bundle"
           test -d "$APP/UserMessagingPlatformResources.bundle"
-          echo 'PASS: signed IPA contains corrected UI, production AdMob SDK config and UMP resources.'
+          BIN="$APP/NomikaiArcade"
+          strings "$BIN" | grep -Fq 'ca-app-pub-3940256099942544/3986624511'
+          strings "$BIN" | grep -Fq "$ADMOB_NATIVE_AD_UNIT_ID"
+          echo 'PASS: signed IPA contains corrected UI, TestFlight-safe + production AdMob IDs, and UMP resources.'
     artifacts:
       - build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log
