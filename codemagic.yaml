@@ -14,8 +14,8 @@ workflows:
         APP_STORE_APPLE_ID: "6794847479"
         XCODE_WORKSPACE: "NomikaiArcade.xcworkspace"
         XCODE_SCHEME: "NomikaiArcade"
-        ADMOB_APP_ID: "__REQUIRED_BEFORE_FINAL_BUILD__"
-        ADMOB_NATIVE_AD_UNIT_ID: "__REQUIRED_BEFORE_FINAL_BUILD__"
+        ADMOB_APP_ID: "ca-app-pub-3070038454022343~9319906026"
+        ADMOB_NATIVE_AD_UNIT_ID: "ca-app-pub-3070038454022343/9672822913"
       xcode: latest
     scripts:
       - name: Verify release UI, crash fix, ad and consent contract
