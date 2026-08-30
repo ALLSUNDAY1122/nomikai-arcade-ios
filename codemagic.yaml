@@ -14,9 +14,11 @@ workflows:
         APP_STORE_APPLE_ID: "6794847479"
         XCODE_WORKSPACE: "NomikaiArcade.xcworkspace"
         XCODE_SCHEME: "NomikaiArcade"
+        ADMOB_APP_ID: "__REQUIRED_BEFORE_FINAL_BUILD__"
+        ADMOB_NATIVE_AD_UNIT_ID: "__REQUIRED_BEFORE_FINAL_BUILD__"
       xcode: latest
     scripts:
-      - name: Verify release UI, ad and consent contract
+      - name: Verify release UI, crash fix, ad and consent contract
         script: |
           cd "$CM_BUILD_DIR"
           grep -q '<title>呑み処アーケード</title>' nomikai-arcade.html
@@ -28,14 +30,46 @@ workflows:
           fi
           grep -q 'import GoogleMobileAds' NomikaiArcadeApp.swift
           grep -q 'import UserMessagingPlatform' NomikaiArcadeApp.swift
-          grep -q 'requestConsentInfoUpdate' NomikaiArcadeApp.swift
-          grep -q 'loadAndPresentIfRequired' NomikaiArcadeApp.swift
+          grep -q 'scheduleConsentBootstrap' NomikaiArcadeApp.swift
+          grep -q 'activePresenter' NomikaiArcadeApp.swift
+          grep -q 'gatherConsentAndStartIfAllowed' NomikaiArcadeApp.swift
           grep -q 'ConsentInformation.shared.canRequestAds' NomikaiArcadeApp.swift
+          if grep -q 'loadAndPresentIfRequired(from: nil)' NomikaiArcadeApp.swift; then
+            echo 'FAIL: unsafe nil presenter consent path is present'
+            exit 1
+          fi
           grep -q '広告・プライバシー' NomikaiArcadeApp.swift
-          grep -q 'ca-app-pub-3940256099942544/3986624511' NomikaiArcadeApp.swift
           grep -q "document.querySelector('.site-title')" NomikaiArcadeApp.swift
           grep -q '今夜のおすすめ  ・  PR' NomikaiArcadeApp.swift
-          echo 'PASS: home-only native ad is gated by UMP consent.'
+          echo 'PASS: startup-safe home-only native ad contract is present.'
+      - name: Require production AdMob identifiers
+        script: |
+          python3 - <<'PY'
+          import os,re
+          app_id=os.environ.get('ADMOB_APP_ID','')
+          unit_id=os.environ.get('ADMOB_NATIVE_AD_UNIT_ID','')
+          if not re.fullmatch(r'ca-app-pub-\d{16}~\d{10}', app_id):
+              raise SystemExit('Production ADMOB_APP_ID is not configured')
+          if not re.fullmatch(r'ca-app-pub-\d{16}/\d{10}', unit_id):
+              raise SystemExit('Production ADMOB_NATIVE_AD_UNIT_ID is not configured')
+          print('PASS: production AdMob identifiers are configured')
+          PY
+      - name: Apply production Native Ad Unit ID
+        script: |
+          cd "$CM_BUILD_DIR"
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          p=Path('NomikaiArcadeApp.swift')
+          text=p.read_text(encoding='utf-8')
+          test='ca-app-pub-3940256099942544/3986624511'
+          prod=os.environ['ADMOB_NATIVE_AD_UNIT_ID']
+          count=text.count(test)
+          if count != 1:
+              raise SystemExit(f'Expected one Google native test ID in source, found {count}')
+          p.write_text(text.replace(test,prod),encoding='utf-8')
+          print('PASS: production native ad unit injected')
+          PY
       - name: Install Google Mobile Ads and UMP SDKs
         script: |
           cd "$CM_BUILD_DIR"
@@ -55,10 +89,11 @@ workflows:
           p.write_text(text, encoding='utf-8')
           print(f'PASS: disabled user script sandboxing in {count} build settings')
           PY
-      - name: Set Build 8 and generated Info.plist ad keys
+      - name: Set Build 9 and generated Info.plist ad keys
         script: |
           cd "$CM_BUILD_DIR"
           python3 - <<'PY'
+          import os
           from pathlib import Path
           p = Path('NomikaiArcade.xcodeproj/project.pbxproj')
           text = p.read_text(encoding='utf-8')
@@ -66,14 +101,15 @@ workflows:
           count = text.count(old)
           if count != 2:
               raise SystemExit(f'Expected two project build-number entries, found {count}')
-          text = text.replace(old, 'CURRENT_PROJECT_VERSION = 8;')
+          text = text.replace(old, 'CURRENT_PROJECT_VERSION = 9;')
           anchor = 'INFOPLIST_KEY_CFBundleDisplayName = "呑み処アーケード";'
           if text.count(anchor) != 2:
               raise SystemExit('Expected two CFBundleDisplayName anchors')
-          replacement = anchor + '\n\t\t\t\tINFOPLIST_KEY_GADApplicationIdentifier = "ca-app-pub-3940256099942544~1458002511";\n\t\t\t\tINFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;'
+          app_id=os.environ['ADMOB_APP_ID']
+          replacement = anchor + f'\n\t\t\t\tINFOPLIST_KEY_GADApplicationIdentifier = "{app_id}";\n\t\t\t\tINFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;'
           text = text.replace(anchor, replacement)
           p.write_text(text, encoding='utf-8')
-          print('PASS: Build 8 + test AdMob app id + export compliance keys set')
+          print('PASS: Build 9 + production AdMob app id + export compliance keys set')
           PY
       - name: Verify Xcode workspace
         script: |
@@ -106,11 +142,11 @@ workflows:
             exit 1
           fi
           PLIST="$APP/Info.plist"
-          /usr/libexec/PlistBuddy -c 'Print :GADApplicationIdentifier' "$PLIST" | grep -q 'ca-app-pub-3940256099942544~1458002511'
+          /usr/libexec/PlistBuddy -c 'Print :GADApplicationIdentifier' "$PLIST" | grep -Fxq "$ADMOB_APP_ID"
           /usr/libexec/PlistBuddy -c 'Print :ITSAppUsesNonExemptEncryption' "$PLIST" | grep -q 'false'
           test -d "$APP/GoogleMobileAdsResources.bundle"
           test -d "$APP/UserMessagingPlatformResources.bundle"
-          echo 'PASS: signed IPA contains corrected UI, AdMob SDK and UMP resources.'
+          echo 'PASS: signed IPA contains corrected UI, production AdMob SDK config and UMP resources.'
     artifacts:
       - build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log
