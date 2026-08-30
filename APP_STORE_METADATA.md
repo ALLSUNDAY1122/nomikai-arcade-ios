@@ -70,15 +70,26 @@ BGMと効果音は個別に切り替え可能。プレイヤー名、戦績、�
 - プライバシーポリシーURL：`https://nomikai-arcade-support.bon110159.chatgpt.site/privacy`
 - マーケティングURL：任意・未設定
 
+## 広告構成
+
+- AdMob App ID：`ca-app-pub-3070038454022343~9319906026`
+- Native広告ユニットID：`ca-app-pub-3070038454022343/9672822913`
+- TestFlight：Google公式Nativeテスト広告を使用
+- App Store公開版：本番Native広告ユニットを使用
+- 配置：ホーム画面のみ1枠
+- ゲーム中広告：なし
+- 全画面広告：なし
+- メディエーション／パートナー入札：なし
+
 ## 審査回答の方針
 
 - ログイン：不要
 - 課金：なし
 - 広告：あり。ホーム画面のネイティブ広告1枠のみ。ゲーム中・全画面広告なし
 - 広告SDK：Google Mobile Ads SDK
-- 同意管理：Google User Messaging Platform（UMP）。広告リクエストは `canRequestAds` 確認後のみ
+- 同意管理：Google User Messaging Platform（UMP）。起動時にconsent infoを更新し、必要時のみメッセージ表示、広告リクエストは `canRequestAds` 確認後のみ
 - ゲームデータ：プレイヤー名・戦績・音量設定を端末内保存。運営者サーバーへの送信なし
-- 第三者SDKデータ：Google Mobile Ads SDKの実態に合わせてApp Store Connect Privacy回答を更新する
+- 第三者SDKデータ：Google Mobile Ads SDKはIPアドレス、クラッシュ／性能情報、Device ID、広告データ、ユーザー操作情報等を取り扱う場合があるため、App Store Connect Privacy回答をSDK実態に合わせる
 - カメラ・マイク・位置情報：不使用
 - 暗号化：OS標準HTTPS以外の独自暗号化なし
 - 年齢区分：アルコールへの言及を正確に回答し、App Store Connectの算出結果に従う
@@ -87,9 +98,9 @@ BGMと効果音は個別に切り替え可能。プレイヤー名、戦績、�
 
 ## 本番申請前の残件
 
-- Google AdMob本番アプリID・Native広告ユニットIDへ交換しread-back
-- AdMob Privacy & messagingで必要なメッセージを公開
-- 広告カテゴリ設定を確認し、成人向け・アルコール等の不適切なカテゴリを必要に応じてブロック
-- App Store ConnectのApp Privacy回答をGoogle Mobile Ads SDKのデータ開示に合わせて更新
-- 公開中のPrivacy Policyページを本ファイルと同内容へ更新
-- 最終BuildでPrivacy Manifest/Xcode privacy reportを確認
+- AdMob「プライバシーとメッセージ」で欧州規制メッセージ等、対象地域に必要なメッセージを作成・公開
+- AdMob広告カテゴリ設定を確認し、アプリの雰囲気・年齢区分に不適切なカテゴリを必要に応じてブロック
+- App Store ConnectのApp Privacy回答をGoogle Mobile Ads SDKの最新データ開示に合わせて更新
+- 公開中のPrivacy Policyページを本リポジトリの `PRIVACY_POLICY.md` と整合
+- Build 9の署名済みIPAでPrivacy Manifest／SDK resources／本番App ID／TestFlightと公開版の広告ID切替契約を確認
+- Build 9を実機TestFlightで起動し、起動クラッシュ解消、ホーム広告表示、ゲーム開始後の広告非表示を確認
