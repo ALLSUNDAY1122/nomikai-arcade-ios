@@ -1,3 +1,4 @@
+# Trigger repair after workflow registration
 name: Repair AdMob Swift Package Dependencies
 
 on:
