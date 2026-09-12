@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: ios-ci-${{ github.ref }}
@@ -22,8 +22,6 @@ jobs:
     steps:
       - name: Check out release branch
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
       - name: Show Xcode environment
         run: |
@@ -31,105 +29,6 @@ jobs:
           xcode-select -p
           xcodebuild -version
           xcodebuild -showsdks
-
-      - name: Repair Google Mobile Ads and UMP package linkage
-        shell: python3 {0}
-        run: |
-          from pathlib import Path
-
-          p = Path('NomikaiArcade.xcodeproj/project.pbxproj')
-          s = p.read_text()
-          marker = 'K10000000000000000000001 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */'
-          if marker in s:
-              print('Swift package dependencies already present; no repair needed.')
-              raise SystemExit(0)
-
-          def replace_once(old, new):
-              global s
-              if old not in s:
-                  raise SystemExit(f'Expected project snippet not found:\n{old}')
-              s = s.replace(old, new, 1)
-
-          replace_once(
-              '\t\tA10000000000000000000009 /* ZenMaruGothic-Black.ttf in Resources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000009 /* ZenMaruGothic-Black.ttf */; };\n/* End PBXBuildFile section */',
-              '\t\tA10000000000000000000009 /* ZenMaruGothic-Black.ttf in Resources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000009 /* ZenMaruGothic-Black.ttf */; };\n'
-              '\t\tA1000000000000000000000D /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = J10000000000000000000001 /* GoogleMobileAds */; };\n'
-              '\t\tA1000000000000000000000E /* GoogleUserMessagingPlatform in Frameworks */ = {isa = PBXBuildFile; productRef = J10000000000000000000002 /* GoogleUserMessagingPlatform */; };\n'
-              '/* End PBXBuildFile section */'
-          )
-
-          replace_once(
-              '\t\t\tfiles = (\n\t\t\t);\n\t\t\trunOnlyForDeploymentPostprocessing = 0;\n\t\t};\n/* End PBXFrameworksBuildPhase section */',
-              '\t\t\tfiles = (\n'
-              '\t\t\t\tA1000000000000000000000D /* GoogleMobileAds in Frameworks */,\n'
-              '\t\t\t\tA1000000000000000000000E /* GoogleUserMessagingPlatform in Frameworks */,\n'
-              '\t\t\t);\n\t\t\trunOnlyForDeploymentPostprocessing = 0;\n\t\t};\n/* End PBXFrameworksBuildPhase section */'
-          )
-
-          replace_once(
-              '\t\t\tdependencies = (\n\t\t\t);\n\t\t\tname = NomikaiArcade;',
-              '\t\t\tdependencies = (\n\t\t\t);\n'
-              '\t\t\tpackageProductDependencies = (\n'
-              '\t\t\t\tJ10000000000000000000001 /* GoogleMobileAds */,\n'
-              '\t\t\t\tJ10000000000000000000002 /* GoogleUserMessagingPlatform */,\n'
-              '\t\t\t);\n'
-              '\t\t\tname = NomikaiArcade;'
-          )
-
-          replace_once(
-              '\t\t\tmainGroup = C10000000000000000000001;\n\t\t\tproductRefGroup = C10000000000000000000002 /* Products */;',
-              '\t\t\tmainGroup = C10000000000000000000001;\n'
-              '\t\t\tpackageReferences = (\n'
-              '\t\t\t\tK10000000000000000000001 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */,\n'
-              '\t\t\t\tK10000000000000000000002 /* XCRemoteSwiftPackageReference "swift-package-manager-google-user-messaging-platform" */,\n'
-              '\t\t\t);\n'
-              '\t\t\tproductRefGroup = C10000000000000000000002 /* Products */;'
-          )
-
-          anchor = '/* Begin XCBuildConfiguration section */'
-          sections = '''/* Begin XCRemoteSwiftPackageReference section */
-\t\tK10000000000000000000001 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */ = {
-\t\t\tisa = XCRemoteSwiftPackageReference;
-\t\t\trepositoryURL = "https://github.com/googleads/swift-package-manager-google-mobile-ads.git";
-\t\t\trequirement = {
-\t\t\t\tkind = upToNextMajorVersion;
-\t\t\t\tminimumVersion = 13.9.0;
-\t\t\t};
-\t\t};
-\t\tK10000000000000000000002 /* XCRemoteSwiftPackageReference "swift-package-manager-google-user-messaging-platform" */ = {
-\t\t\tisa = XCRemoteSwiftPackageReference;
-\t\t\trepositoryURL = "https://github.com/googleads/swift-package-manager-google-user-messaging-platform.git";
-\t\t\trequirement = {
-\t\t\t\tkind = upToNextMajorVersion;
-\t\t\t\tminimumVersion = 3.1.0;
-\t\t\t};
-\t\t};
-/* End XCRemoteSwiftPackageReference section */
-
-/* Begin XCSwiftPackageProductDependency section */
-\t\tJ10000000000000000000001 /* GoogleMobileAds */ = {
-\t\t\tisa = XCSwiftPackageProductDependency;
-\t\t\tpackage = K10000000000000000000001 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */;
-\t\t\tproductName = GoogleMobileAds;
-\t\t};
-\t\tJ10000000000000000000002 /* GoogleUserMessagingPlatform */ = {
-\t\t\tisa = XCSwiftPackageProductDependency;
-\t\t\tpackage = K10000000000000000000002 /* XCRemoteSwiftPackageReference "swift-package-manager-google-user-messaging-platform" */;
-\t\t\tproductName = GoogleUserMessagingPlatform;
-\t\t};
-/* End XCSwiftPackageProductDependency section */
-
-'''
-          if anchor not in s:
-              raise SystemExit('XCBuildConfiguration anchor not found')
-          s = s.replace(anchor, sections + anchor, 1)
-          p.write_text(s)
-
-      - name: Resolve Swift packages
-        run: |
-          xcodebuild -resolvePackageDependencies \
-            -project NomikaiArcade.xcodeproj \
-            -scheme NomikaiArcade
 
       - name: Verify project and scheme
         run: |
@@ -161,18 +60,3 @@ jobs:
             -destination 'generic/platform=iOS Simulator' \
             CODE_SIGNING_ALLOWED=NO \
             analyze
-
-      - name: Commit validated package linkage
-        run: |
-          if git diff --quiet -- NomikaiArcade.xcodeproj/project.pbxproj NomikaiArcade.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved; then
-            echo 'No package-linkage changes to commit.'
-            exit 0
-          fi
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add NomikaiArcade.xcodeproj/project.pbxproj
-          if [ -f NomikaiArcade.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved ]; then
-            git add NomikaiArcade.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
-          fi
-          git commit -m 'Fix AdMob and UMP Swift package linkage'
-          git push origin HEAD:codex/nomikai-arcade-ios-release
