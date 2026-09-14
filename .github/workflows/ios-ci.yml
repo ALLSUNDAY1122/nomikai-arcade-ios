@@ -56,6 +56,7 @@ jobs:
             -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' \
             CODE_SIGNING_ALLOWED=NO \
+            ENABLE_USER_SCRIPT_SANDBOXING=NO \
             clean build 2>&1 | tee "$LOG"
           status=${PIPESTATUS[0]}
           set -e
@@ -63,7 +64,7 @@ jobs:
             {
               echo '### iOS Simulator build diagnostics'
               echo '```text'
-              grep -E -C 3 '(^|[[:space:]])(error:|fatal error:)|BUILD FAILED|Command .* failed|Undefined symbols|ld: ' "$LOG" | tail -n 160 || tail -n 160 "$LOG"
+              grep -E -C 3 '(^|[[:space:]])(error:|fatal error:)|BUILD FAILED|Command .* failed|Undefined symbols|ld: |Sandbox:' "$LOG" | tail -n 200 || tail -n 200 "$LOG"
               echo '```'
             } >> "$GITHUB_STEP_SUMMARY"
             exit "$status"
@@ -79,4 +80,5 @@ jobs:
             -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' \
             CODE_SIGNING_ALLOWED=NO \
+            ENABLE_USER_SCRIPT_SANDBOXING=NO \
             analyze
