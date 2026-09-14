@@ -21,7 +21,7 @@ jobs:
 
     steps:
       - name: Check out release branch
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Show Xcode environment
         run: |
@@ -30,10 +30,17 @@ jobs:
           xcodebuild -version
           xcodebuild -showsdks
 
-      - name: Verify project and scheme
+      - name: Install CocoaPods dependencies
+        run: |
+          set -o pipefail
+          pod install --repo-update
+          test -d NomikaiArcade.xcworkspace
+          test -f Pods/Manifest.lock
+
+      - name: Verify workspace and scheme
         run: |
           xcodebuild \
-            -project NomikaiArcade.xcodeproj \
+            -workspace NomikaiArcade.xcworkspace \
             -scheme NomikaiArcade \
             -list
 
@@ -41,7 +48,7 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild \
-            -project NomikaiArcade.xcodeproj \
+            -workspace NomikaiArcade.xcworkspace \
             -scheme NomikaiArcade \
             -configuration Debug \
             -sdk iphonesimulator \
@@ -53,7 +60,7 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild \
-            -project NomikaiArcade.xcodeproj \
+            -workspace NomikaiArcade.xcworkspace \
             -scheme NomikaiArcade \
             -configuration Debug \
             -sdk iphonesimulator \
