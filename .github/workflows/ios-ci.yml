@@ -47,6 +47,8 @@ jobs:
       - name: Build for iOS Simulator
         run: |
           set -o pipefail
+          LOG="$RUNNER_TEMP/nomikai-build.log"
+          set +e
           xcodebuild \
             -workspace NomikaiArcade.xcworkspace \
             -scheme NomikaiArcade \
@@ -54,7 +56,18 @@ jobs:
             -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' \
             CODE_SIGNING_ALLOWED=NO \
-            clean build
+            clean build 2>&1 | tee "$LOG"
+          status=${PIPESTATUS[0]}
+          set -e
+          if [ "$status" -ne 0 ]; then
+            {
+              echo '### iOS Simulator build diagnostics'
+              echo '```text'
+              grep -E -C 3 '(^|[[:space:]])(error:|fatal error:)|BUILD FAILED|Command .* failed|Undefined symbols|ld: ' "$LOG" | tail -n 160 || tail -n 160 "$LOG"
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit "$status"
+          fi
 
       - name: Analyze
         run: |
