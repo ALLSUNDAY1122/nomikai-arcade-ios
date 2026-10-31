@@ -42,10 +42,12 @@ jobs:
               raise SystemExit("No inline JavaScript found")
           js = match.group(1)
           definitions = re.findall(r"GAMES\.[A-Za-z0-9_]+\s*=", js)
-          if len(definitions) != 19:
-              raise SystemExit(f"Expected 19 game definitions, got {len(definitions)}")
-          if "ホンネ or パス" not in html or "ミステリーカップ" not in html:
+          if len(definitions) != 20:
+              raise SystemExit(f"Expected 20 game definitions, got {len(definitions)}")
+          if "ホンネ or パス" not in html or "ミステリーカップ" not in html or "〆にどうぞ" not in html:
               raise SystemExit("Review-compliant game names missing")
+          if 'GAMES.shime = ' not in html or 'sessionGames' not in html:
+              raise SystemExit('Missing closing-game session persistence')
           for forbidden in ("一口飲", "飲ませ", "逃げて飲む", "笑ったら両方飲む"):
               if forbidden in html:
                   raise SystemExit(f"Forced-drinking wording: {forbidden}")
