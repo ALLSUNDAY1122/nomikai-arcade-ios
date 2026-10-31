@@ -31,6 +31,28 @@ jobs:
           xcodebuild -version
           xcodebuild -showsdks
 
+      - name: Validate bundled JavaScript syntax and review rules
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path("nomikai-arcade.html").read_text(encoding="utf-8")
+          match = re.search(r"<script>([\s\S]*?)</script>", html)
+          if not match:
+              raise SystemExit("No inline JavaScript found")
+          js = match.group(1)
+          definitions = re.findall(r"GAMES\.[A-Za-z0-9_]+\s*=", js)
+          if len(definitions) != 19:
+              raise SystemExit(f"Expected 19 game definitions, got {len(definitions)}")
+          if "ホンネ or パス" not in html or "ミステリーカップ" not in html:
+              raise SystemExit("Review-compliant game names missing")
+          for forbidden in ("一口飲", "飲ませ", "逃げて飲む", "笑ったら両方飲む"):
+              if forbidden in html:
+                  raise SystemExit(f"Forced-drinking wording: {forbidden}")
+          Path("/tmp/nomikai-core.js").write_text(js, encoding="utf-8")
+          PY
+          node --check /tmp/nomikai-core.js
+
       - name: Install CocoaPods dependencies
         run: |
           set -o pipefail
