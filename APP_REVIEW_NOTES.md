@@ -2,7 +2,7 @@
 
 ## 審査担当者向け説明（英語）
 
-"Nomikai Arcade" is a Japanese-language collection of 19 local party mini-games for 2–4 players using one iPhone.
+"Nomikai Arcade" is a Japanese-language collection of 20 local party mini-games for 2–4 players using one iPhone.
 
 This candidate removes all instructions requiring or assigning alcohol consumption as a penalty. Players can enjoy the games without drinks. Challenges, missed answers, and passes are represented by in-game challenge points only. The game previously called "Confess or Drink" is now "Honesty or Pass," and "Russian Sake Cups" is now "Mystery Cups."
 
@@ -11,10 +11,11 @@ The app has no account, purchases, subscriptions, advertising SDK, analytics SDK
 Review steps:
 1. Launch the app and select 2–4 players.
 2. Optionally enter names and choose a game from the home screen.
-3. Play a reaction, memory, quiz, or conversation game. Challenge outcomes use in-game points and do not require drinking.
-4. Try "ホンネ or パス" (Honesty or Pass): users may skip a question without having to drink.
-5. Close and reopen the app to inspect local saved names and records.
-6. Try airplane mode; core gameplay should remain available.
+3. Play a reaction, memory, quiz, or conversation game. The 20th activity, Closing Dish, adds private votes, local session history and a shareable summary. Challenge outcomes use in-game points and do not require drinking.
+4. Play at least one game, then use "〆にどうぞ" (Closing Dish) to privately vote for a session MVP and favorite game, view the summary, and share/copy the result.
+5. Try "ホンネ or パス" (Honesty or Pass): users may skip a question without having to drink.
+6. Close and reopen the app to inspect local saved names and records.
+7. Try airplane mode; core gameplay should remain available.
 
 No test account is required.
 
