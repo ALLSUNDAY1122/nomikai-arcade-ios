@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - codex/nomikai-arcade-ios-release
+      - codex/nomikai-review-compliance-20261031
   workflow_dispatch:
 
 permissions:
