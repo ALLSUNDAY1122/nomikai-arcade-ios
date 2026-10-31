@@ -7,7 +7,7 @@
 - Bundle ID：`jp.allsunday1122.nomikaiarcade`
 - App Store Connect ID：`6794847479`
 - Version：1.0.0
-- 次回候補Build：11（未生成・未提出）
+- 最新TestFlight Build：12（署名済み・Apple処理/実機QA確認対象、本番審査未提出）
 - 主カテゴリ：ゲーム／カジュアル
 - 対応：iPhone専用／日本語
 - 価格：無料（既存のApp Store Connect設定は現物未確認）
@@ -66,16 +66,23 @@ BGMと効果音の切り替えに対応。プレイヤー名、その会のプ�
 - 年齢区分：最新ビルドの内容に基づきApp Store Connect上で再確認
 - 暗号化：独自の非免除暗号化機能なし（最終IPAで確認）
 
-## 公開URL（現状の掲載内容は未照合）
+## 公開URL（Apple登録値とHTTP200を照合済み）
 
-- サポート：https://nomikai-arcade-support.bon110159.chatgpt.site/
-- プライバシーポリシー：https://nomikai-arcade-support.bon110159.chatgpt.site/privacy
+- サポート：https://allsunday1122.github.io/nomikai-arcade-support/
+- プライバシーポリシー：https://allsunday1122.github.io/nomikai-arcade-support/privacy/
 
 ## 本番申請ゲート
 
-1. 署名済みBuild 11を生成、App Store Connectで処理完了を確認
-2. 実機TestFlightで19ゲームと保存・起動・オフライン・未使用権限を検証
+1. 署名済みBuild 12を生成し、App Store ConnectでVALIDおよび審査バージョンとの紐付けを確認
+2. 実機TestFlightで20ゲーム、プレイヤー名入力の横はみ出し、保存・起動・オフライン・未使用権限を検証
 3. 公開サポートサイト・プライバシーポリシーを広告なし実態に変更
 4. ストア説明、スクリーンショット、年齢区分、App Privacy、審査メモを一致させる
 5. 旧Guideline 4.3(b)却下理由と今回の差分を精査
 6. 審査提出後にSubmission IDとステータスを記録
+
+## 2026-11-01 スクリーンショット更新ゲート
+
+- 旧App Store登録画像 01-relay-home.png / 02-relay-cup.png は現行Buildに存在しないリレーカップを表現するため要差替え。
+- 実機画像3枚のうちホーム1179×2556はAppleの受付寸法と一致するが、Build11の入力欄はみ出しを含むため提出不可。ほか2枚は709×1536で受付寸法外。
+- Build12では2〜4人の名前入力が親カード内に収まるCSSに修正し、Chromiumモバイル幅QAが合格。ただし実機TestFlightで未確認。
+- 新しい実機スクリーンショットを取得して旧画像と置換し、App Store Connectの画像一覧を再取得するまでApp Review提出しない。
