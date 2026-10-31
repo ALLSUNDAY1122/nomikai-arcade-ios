@@ -30,6 +30,8 @@ workflows:
           grep -q '<h1 class="site-title">呑み処アーケード</h1>' nomikai-arcade.html
           grep -q '<div class="lantern-row">' nomikai-arcade.html
           grep -q 'ホンネ or パス' nomikai-arcade.html
+          grep -q '〆にどうぞ' nomikai-arcade.html
+          grep -q 'GAMES.shime = ' nomikai-arcade.html
           if grep -Eq '一口飲|飲ませ|逃げて飲む|笑ったら両方飲む' nomikai-arcade.html; then
             echo 'FAIL: drinking penalties remain in gameplay source'
             exit 1
@@ -98,6 +100,8 @@ workflows:
           grep -q '<h1 class="site-title">呑み処アーケード</h1>' "$HTML"
           grep -q '<div class="lantern-row">' "$HTML"
           grep -q 'ホンネ or パス' "$HTML"
+          grep -q '〆にどうぞ' "$HTML"
+          grep -q 'GAMES.shime = ' "$HTML"
           if grep -Eq '一口飲|飲ませ|逃げて飲む|笑ったら両方飲む' "$HTML"; then
             echo 'FAIL: drinking penalties remain in signed IPA'
             exit 1
@@ -117,7 +121,7 @@ workflows:
             echo 'FAIL: Google ad/UMP resource bundle exists in Build 11 isolation IPA'
             exit 1
           fi
-          echo 'PASS: signed Build 11 is core-only and contains the real 19-game HTML.'
+          echo 'PASS: signed Build 11 is core-only and contains the real 20-game HTML.'
     artifacts:
       - build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log
