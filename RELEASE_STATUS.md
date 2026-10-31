@@ -1,73 +1,38 @@
-# Release Status
+# Release Status｜2026-10-31（正本調査による更新）
 
-更新日：2026-07-26
-
-## 固定情報
+## アプリ識別子
 
 - アプリ名：呑み処アーケード
-- 技術：SwiftUI + WKWebView
-- Version：1.0.0
-- Build：1
+- App Store Connect ID：`6794847479`
 - Bundle ID：`jp.allsunday1122.nomikaiarcade`
-- 対応：iPhone専用・縦画面
-- Minimum Deployment：iOS 16.0
-- 配布方法：Codemagic署名付きIPA / App Store Connect / TestFlight
+- Version：1.0.0
+- 本番申請準備：Build 11候補（**未生成**）
+- 基準ブランチ：`codex/nomikai-arcade-ios-release`
+- 審査対応作業ブランチ：`codex/nomikai-review-compliance-20261031`
 
-## 現在地
+## 2026-10-31に確認できた事実
 
-**Apple申請情報・配布プロファイル設定済み／Codemagicリポジトリアクセス認証待ち**
-
-## 完了
-
-- 19ゲーム版HTMLをリリース候補として固定
-- SwiftUI / WKWebViewラッパー作成
-- 永続型`WKWebsiteDataStore`と固定ファイルパスによる`localStorage`対応
-- Xcodeプロジェクトと共有Schemeを作成
-- 1024px App Storeアイコンを作成
-- Privacy Manifestを作成
-- Google Fontsをローカル同梱し、通常動作時の外部通信を削除
-- App Store掲載文案、プライバシー方針、審査メモを作成
-- TestFlight受入チェックリストを作成
-- Windows静的検証スクリプトを作成
-- 430 × 932のブラウザQAを実施（主要4ゲーム遷移、4択、localStorage再読込、Consoleエラー0件）
-- App Storeスクリーンショット候補5枚を取得
-- 非公開GitHubリポジトリ`ALLSUNDAY1122/nomikai-arcade-ios`を作成
-- リリースブランチ`codex/nomikai-arcade-ios-release`をpush
-- 実装基準コミット`96c1e68e0f1092df993303ba1fb04cb7ddb0b820`を固定
-- リリース候補タグ`v1.0.0-rc1`を採用
-- GitHub Actions `macos-26`でXcode 26.5 / iOS Simulator SDK 26.5を確認
-- `xcodebuild -list`、Simulator向けClean Build、Analyzeに合格
-- Build error 0件。App Intents未使用を示す無害なwarning 1件のみ
-- サポート／プライバシーサイトを作成し、所有者限定プレビューを配信
-- サポートサイトのビルドとサーバーレンダリングテスト2件に合格
-- サポート／プライバシーサイトを一般公開し、認証なしのHTTP 200を確認
-- Apple DeveloperでExplicit App ID `jp.allsunday1122.nomikaiarcade`を作成
-- App Store Connectに「呑み処アーケード」をVersion 1.0.0で作成
-- App Store Connect ID `6794847479`を固定
-- Codemagic用の純正iOS署名・TestFlight設定を追加
-- App Store Connectの説明、キーワード、サポートURL、カテゴリ、年齢区分を保存
-- App Store Connectのプライバシー回答「データの収集なし」を公開
-- 価格を無料、配信状況を全175か国・地域に設定
-- App Store用スクリーンショット3枚を1242 × 2688で登録
-- App Store配布プロファイル`Nomikai Arcade App Store`を生成（有効期限：2027-07-26）
+- 基準ブランチBuild 10コミット：`3b95ece31b1adce32ae129cb6ef4dded780da453`
+- GitHub Actions macOS iOS Simulator Build + Analyze：成功
+- Codemagic Build 10：署名用プロファイル適用、署名付きIPA生成、検証、Publishing工程が成功
+  - https://codemagic.io/app/6a66134ea9f671d548da335a/build/6aaa3f93214b49c56beac311
+- Codemagic連携名：`Codemagic Shiwake Swipe`
+- Build 10は広告SDK・UMPを外して起動の切り分けを行う構成
+- 旧PR #1には、Build 1がGuideline 4.3(b)で却下された旨の記録あり
+- 現行の19ゲームには飲酒をペナルティとして求める表現が残っていたため、作業ブランチで表現修正
+- Apple側の現在のBuild処理・審査ステータスは本チャットから未取得
 
 ## 未完了
 
-- GitHubの再認証後、Codemagicに非公開リポジトリへのアクセスを追加
-- Codemagicで作成済みApp Store用プロビジョニングプロファイルを取得
-- Codemagicで署名付きIPAを作成しTestFlightへUpload
-- iPhone Simulatorと実機での全19ゲーム確認
-- TestFlight内部テスト
-- 現在のブラウザQA画像を実機スクリーンショットへ差し替えるか最終判断
-- 公開サイトへ掲載する問い合わせ先を最終決定
-- App Review連絡先の電話番号入力
-- EU配信を行う場合のDSAトレーダー状態確認
-- 人間の承認後の審査提出
+- 作業ブランチBuild 11のCI・署名IPA生成・App Store Connect処理確認
+- 実機TestFlightによる全ゲームの起動・操作・保存・オフライン検証
+- 公開中のサポート／プライバシーサイトの広告なし版への更新
+- App Store Connectのプライバシー、説明、年齢区分、スクリーンショット、審査メモの現物照合
+- 旧4.3(b)却下理由の現物確認・改善不足の再評価
+- 最新署名IPAを選択したAppleの「審査に提出」操作とSubmission ID確認
 
-## 既知の確認事項
+## 提出判断
 
-- `jp.allsunday1122.nomikaiarcade`はApple DeveloperでExplicit App IDとして登録済み。
-- 年齢区分の算出結果は、多くの地域で18+、韓国で19+、旧OS向けグローバル表示で17+。
-- Codemagicの既存GitHub連携は現在`shiwake-swipe-ios`のみ参照可能。`nomikai-arcade-ios`追加にはGitHubのsudo再認証が必要。
-- シェイク、Web Audio、長押し、Safe Area、アプリ更新後の`localStorage`は実機確認が必要。
-- 飲酒を強制しない説明と、ノンアルコール飲料でも遊べる旨を掲載情報へ明記する。
+**NOT_SUBMITTED｜BLOCKED_ON_APP_REVIEW_AND_REAL_DEVICE_VALIDATION**
+
+GitHubとCodemagicにあるAPI連携・ビルド証跡は確認済み。Appleへの本番申請が完了したことを示す証跡はない。
