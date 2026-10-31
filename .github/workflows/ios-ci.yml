@@ -51,6 +51,13 @@ jobs:
           for forbidden in ("一口飲", "飲ませ", "逃げて飲む", "笑ったら両方飲む"):
               if forbidden in html:
                   raise SystemExit(f"Forced-drinking wording: {forbidden}")
+          cm = Path("codemagic.yaml").read_text(encoding="utf-8")
+          if "submit_to_app_store: false" not in cm or "submit_to_testflight: true" not in cm:
+              raise SystemExit("Unsafe Codemagic publishing contract")
+          if "if grep -q '〆にどうぞ'" in cm or "removed closing copy is still present" in cm:
+              raise SystemExit("Contradictory closing-game verification remains")
+          if "CURRENT_PROJECT_VERSION = 11;" not in cm:
+              raise SystemExit("Build 11 number missing in Codemagic")
           Path("/tmp/nomikai-core.js").write_text(js, encoding="utf-8")
           PY
           node --check /tmp/nomikai-core.js
