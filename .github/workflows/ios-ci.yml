@@ -56,8 +56,12 @@ jobs:
               raise SystemExit("Unsafe Codemagic publishing contract")
           if "if grep -q '〆にどうぞ'" in cm or "removed closing copy is still present" in cm:
               raise SystemExit("Contradictory closing-game verification remains")
-          if "CURRENT_PROJECT_VERSION = 11;" not in cm:
-              raise SystemExit("Build 11 number missing in Codemagic")
+          if "CURRENT_PROJECT_VERSION = 12;" not in cm:
+              raise SystemExit("Build 12 number missing in Codemagic")
+          if ".name-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;min-width:0;}" not in html:
+              raise SystemExit("Name input row min-width regression")
+          if ".name-input{flex:1 1 0;min-width:0;max-width:100%" not in html:
+              raise SystemExit("Player input flex overflow regression")
           Path("/tmp/nomikai-core.js").write_text(js, encoding="utf-8")
           PY
           node --check /tmp/nomikai-core.js
