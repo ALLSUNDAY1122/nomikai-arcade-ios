@@ -45,6 +45,10 @@ Assert-True (([regex]::Matches($html, 'GAMES\.[A-Za-z0-9_]+\s*=')).Count -eq 19)
 Assert-True ($html -match "let ANALYTICS_URL = '';") 'Analytics URL must remain empty'
 Assert-True ($html -notmatch 'fonts\.googleapis\.com') 'Remote Google Fonts reference remains'
 Assert-True ($html -notmatch '<(?:script|link|img)[^>]+(?:src|href)=["'']https?://') 'Active remote subresource remains'
+Assert-True ($html.Contains('ホンネ or パス')) 'Honesty or Pass game title missing'
+Assert-True ($html.Contains('ミステリーカップ')) 'Mystery Cups game title missing'
+Assert-True ($html -notmatch '一口飲|飲ませ|逃げて飲む|笑ったら両方飲む') 'Drinking penalty wording remains'
+Assert-True ((Get-Content -Raw -LiteralPath (Join-Path $project 'APP_STORE_METADATA.md')) -match '広告：なし') 'App Store metadata must match ad-free runtime'
 
 $plistPath = Join-Path $project 'PrivacyInfo.xcprivacy'
 try {
