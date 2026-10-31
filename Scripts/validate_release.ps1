@@ -41,12 +41,13 @@ $htmlPath = Join-Path $project 'nomikai-arcade.html'
 $html = [System.IO.File]::ReadAllText($htmlPath, [System.Text.Encoding]::UTF8)
 $expectedTitle = -join (0x5451, 0x307F, 0x51E6, 0x30A2, 0x30FC, 0x30B1, 0x30FC, 0x30C9 | ForEach-Object { [char]$_ })
 Assert-True ($html -match "<title>$([regex]::Escape($expectedTitle))</title>") 'Unexpected HTML title'
-Assert-True (([regex]::Matches($html, 'GAMES\.[A-Za-z0-9_]+\s*=')).Count -eq 19) 'Expected exactly 19 game definitions'
+Assert-True (([regex]::Matches($html, 'GAMES\.[A-Za-z0-9_]+\s*=')).Count -eq 20) 'Expected exactly 20 game definitions'
 Assert-True ($html -match "let ANALYTICS_URL = '';") 'Analytics URL must remain empty'
 Assert-True ($html -notmatch 'fonts\.googleapis\.com') 'Remote Google Fonts reference remains'
 Assert-True ($html -notmatch '<(?:script|link|img)[^>]+(?:src|href)=["'']https?://') 'Active remote subresource remains'
 Assert-True ($html.Contains('ホンネ or パス')) 'Honesty or Pass game title missing'
 Assert-True ($html.Contains('ミステリーカップ')) 'Mystery Cups game title missing'
+Assert-True ($html.Contains('GAMES.shime = ')) 'Closing game and private-voting flow missing'
 Assert-True ($html -notmatch '一口飲|飲ませ|逃げて飲む|笑ったら両方飲む') 'Drinking penalty wording remains'
 Assert-True ((Get-Content -Raw -LiteralPath (Join-Path $project 'APP_STORE_METADATA.md')) -match '広告：なし') 'App Store metadata must match ad-free runtime'
 
