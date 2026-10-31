@@ -1,6 +1,6 @@
 # 呑み処アーケード iOS
 
-SwiftUI + WKWebViewにローカルHTMLを同梱した、2〜4人向けの19ゲーム版iPhoneアプリです。
+SwiftUI + WKWebViewにローカルHTMLを同梱した、2〜4人向けの20ゲーム版iPhoneアプリです。
 
 ## App Store
 
@@ -15,7 +15,7 @@ SwiftUI + WKWebViewにローカルHTMLを同梱した、2〜4人向けの19ゲ�
 
 ## 内容
 
-- `nomikai-arcade.html`：19ゲームの本体（飲酒ペナルティをゲーム内ポイントへ変更）
+- `nomikai-arcade.html`：20ゲームの本体（飲酒ペナルティをゲーム内ポイントへ変更、20番目の「〆にどうぞ」を追加）
 - `NomikaiArcadeApp.swift` / `ContentView.swift`：iOSラッパー
 - `Assets.xcassets` / `Fonts`：オフライン用アセット
 - `PrivacyInfo.xcprivacy`：アプリプライバシーマニフェスト
