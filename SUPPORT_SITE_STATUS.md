@@ -1,21 +1,9 @@
-# Support Site Status
+# Support Site Status｜2026-10-31 確認事項
 
-更新日：2026-07-26
-
-## 一般公開URL
-
-- サポート：`https://nomikai-arcade-support.bon110159.chatgpt.site/`
-- プライバシーポリシー：`https://nomikai-arcade-support.bon110159.chatgpt.site/privacy`
-- Sites version：1
-- Access：Public
-- 未認証アクセス：サポート／プライバシーともHTTP 200
-- 内容：よくある質問、端末内保存、権限、分析・広告・トラッキング、飲酒に関する注意
-- ビルド：成功
-- サーバーレンダリングテスト：2件合格
-
-## 残っている確認
-
-- 問い合わせ先を決定して両ページへ掲載
-- サポートURLとプライバシーポリシーURLをApp Store Connectへ登録
-
-個人メールアドレスは、明示的な承認なしに掲載していません。
+- サポートURL：https://nomikai-arcade-support.bon110159.chatgpt.site/
+- プライバシーポリシーURL：https://nomikai-arcade-support.bon110159.chatgpt.site/privacy
+- GitHub内`PRIVACY_POLICY.md`は広告なしBuild 11候補に合わせて改訂中。
+- **公開サイトはGitHubのMarkdown更新だけでは書き換わらない。**
+- 2026-07-26の記録には旧公開サイトがHTTP 200だった旨があるが、2026-10-31時点の表示本文は未照合。
+- 現在の公開サイトがAdMob／UMP利用中と記載している場合は、修正完了まで本番申請しない。
+- サポート連絡先の公開内容、App Store ConnectのサポートURL／Privacy Policy URL、年齢区分との整合を照合する。
