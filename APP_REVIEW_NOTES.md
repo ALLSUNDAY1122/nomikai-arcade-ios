@@ -1,24 +1,25 @@
-# App Review Notes
+# App Review Notes｜Version 1.0.0 / Build 11（申請予定）
 
-本アプリは、2〜4人が1台のiPhoneを共有して遊ぶ、日本語のパーティーゲーム集です。
+## 審査担当者向け説明（英語）
 
-- アカウント作成、ログイン、課金はありません。
-- 主要機能は起動直後から利用できます。
-- ホーム画面にのみGoogle AdMobのネイティブ広告を1枠表示します。ゲーム選択後・ゲームプレイ中には広告を表示せず、全画面広告も使用しません。
-- 広告は「PR」と明示し、アプリ内の居酒屋風デザインに合わせていますが、広告コンテンツ自体をアプリコンテンツと誤認させる加工は行いません。
-- Google User Messaging Platform（UMP）で地域に応じたプライバシー情報・同意を処理し、UMPが広告リクエスト可能と判定した後にのみ広告SDKから広告を要求します。
-- 必要な場合、広告枠内の「広告・プライバシー」からプライバシー設定を再表示できます。
-- カメラ、マイク、写真、連絡先、位置情報は使用しません。
-- プレイヤー名、戦績、音量設定は端末内のWebKit localStorageへ保存し、ゲーム機能のために運営者サーバーへ送信しません。
-- 飲酒に関する表現がありますが、飲酒を必須・強制するアプリではありません。ソフトドリンクやノンアルコール飲料でも遊べる旨を掲載情報に明記しています。
-- 19種類のゲームを1アプリに収録し、タップ・記憶・早押し・会話・投票・ルーレットなど異なる操作形式を提供しています。
+"Nomikai Arcade" is a Japanese-language collection of 19 local party mini-games for 2–4 players using one iPhone.
 
-確認方法：
+This candidate removes all instructions requiring or assigning alcohol consumption as a penalty. Players can enjoy the games without drinks. Challenges, missed answers, and passes are represented by in-game challenge points only. The game previously called "Confess or Drink" is now "Honesty or Pass," and "Russian Sake Cups" is now "Mystery Cups."
 
-1. 起動後、必要な地域ではプライバシー情報・同意画面が表示されます。
-2. プレイヤー数を2〜4人から選び、必要に応じてプレイヤー名を入力します。
-3. ホーム画面下部に「PR」表示付きのネイティブ広告があります。
-4. 19種類のゲームから任意のゲームを選択すると、広告枠は消えます。
-5. 各ゲーム内に日本語の遊び方が表示されます。
+The app has no account, purchases, subscriptions, advertising SDK, analytics SDK, tracking, or in-app advertising. All gameplay works offline. Player names, local game records, and sound settings are saved on the device using WebKit localStorage. The app does not request camera, microphone, photos, contacts, or location access.
 
-テスト用アカウントは不要です。
+Review steps:
+1. Launch the app and select 2–4 players.
+2. Optionally enter names and choose a game from the home screen.
+3. Play a reaction, memory, quiz, or conversation game. Challenge outcomes use in-game points and do not require drinking.
+4. Try "ホンネ or パス" (Honesty or Pass): users may skip a question without having to drink.
+5. Close and reopen the app to inspect local saved names and records.
+6. Try airplane mode; core gameplay should remain available.
+
+No test account is required.
+
+## 申請担当者の注意
+
+- 本文はコード上の広告SDKなし・オフライン設計に合わせたもの。Build 11の署名IPA、実機、App Store Connectの状態は未確認。
+- **前回のGuideline 4.3(b)による却下が、今回の表現修正だけで解消するとは断定しない。** 審査履歴の原文と新旧差分を照合する。
+- App Store Connectの掲載情報・App Privacy・スクリーンショット・サポート／Privacy Policy公開URLを、最終IPAと照合してから提出する。
