@@ -1,4 +1,4 @@
-# Release Status｜2026-10-31（正本調査による更新）
+# Release Status｜2026-11-01
 
 ## アプリ識別子
 
@@ -6,7 +6,7 @@
 - App Store Connect ID：`6794847479`
 - Bundle ID：`jp.allsunday1122.nomikaiarcade`
 - Version：1.0.0
-- 本番申請準備：Build 13候補（**未生成**）
+- 本番申請準備：Build 13（Codemagic REST APIから生成開始・署名とApple処理結果を追跡中）
 - 基準ブランチ：`codex/nomikai-arcade-ios-release`
 - 審査対応作業ブランチ：`codex/nomikai-remove-shime-20261101`
 
@@ -24,9 +24,9 @@
 
 ## 未完了
 
-- 作業ブランチBuild 13のCI・署名IPA生成・App Store Connect処理確認
+- Build 13の署名IPA・App Store Connect VALID/選択Build確認（iOS CIはPASS）
 - 実機TestFlightによる19ゲームの起動・操作・保存・オフライン検証
-- 公開中のサポート／プライバシーサイトの広告なし版への更新
+- 公開サポート／プライバシーサイトは19ゲーム・広告なし版へ更新済み（HTTP 200確認）
 - App Store Connectのプライバシー、説明、年齢区分、スクリーンショット、審査メモの現物照合
 - 旧4.3(b)却下理由の現物確認・改善不足の再評価
 - 最新署名IPAを選択したAppleの「審査に提出」操作とSubmission ID確認
