@@ -6,7 +6,7 @@
 - App Store Connect ID：`6794847479`
 - Bundle ID：`jp.allsunday1122.nomikaiarcade`
 - Version：1.0.0
-- 本番申請準備：Build 13（Codemagic REST APIから生成開始・署名とApple処理結果を追跡中）
+- 本番申請準備：Build 13（署名済み／Apple VALID／iOS1.0.0選択済み／内部TestFlight中）
 - 基準ブランチ：`codex/nomikai-arcade-ios-release`
 - 審査対応作業ブランチ：`codex/nomikai-remove-shime-20261101`
 
@@ -24,7 +24,7 @@
 
 ## 未完了
 
-- Build 13の署名IPA・App Store Connect VALID/選択Build確認（iOS CIはPASS）
+- Build 13の署名IPA・App Store Connect VALID/選択Build確認は完了（iOS CI PASS）。未完了は実機受入と掲載スクリーンショット等。
 - 実機TestFlightによる19ゲームの起動・操作・保存・オフライン検証
 - 公開サポート／プライバシーサイトは19ゲーム・広告なし版へ更新済み（HTTP 200確認）
 - App Store Connectのプライバシー、説明、年齢区分、スクリーンショット、審査メモの現物照合
@@ -35,4 +35,4 @@
 
 **NOT_SUBMITTED｜BLOCKED_ON_APP_REVIEW_AND_REAL_DEVICE_VALIDATION**
 
-GitHubとCodemagicにあるAPI連携・ビルド証跡は確認済み。Appleへの本番申請が完了したことを示す証跡はない。
+Apple API正本ではBuild13 VALID、内部TestFlight IN_BETA_TESTING、iOS1.0.0の選択Buildは13。提出状態は PREPARE_FOR_SUBMISSION。App Review未提出。
