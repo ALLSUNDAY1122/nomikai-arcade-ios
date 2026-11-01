@@ -38,19 +38,17 @@ const { chromium } = require('playwright-core');
     await page.evaluate(() => { setCount(2); window.scrollTo(0,0); });
     await page.screenshot({path:path.join(out,'01-home-393x852@3x.png')});
     const headings = await page.locator('.section-label').allTextContents();
-    if (headings.length !== 3 || !headings[2].includes('〆の一品')) throw new Error('Expected 3 menu categories');
+    if (headings.length !== 2 || headings.some(h => h.includes('〆'))) throw new Error('Expected only 2 game sections; closing game must be absent');
     const games = await page.locator('.fuda').count();
-    if (games !== 19) throw new Error(`Expected 19 game cards plus 1 closing game, got ${games}`);
+    if (games !== 19) throw new Error(`Expected exactly 19 game cards, got ${games}`);
     await page.locator('.section-label').nth(0).scrollIntoViewIfNeeded();
     await page.screenshot({path:path.join(out,'02-friends-393x852@3x.png')});
     await page.locator('.section-label').nth(1).scrollIntoViewIfNeeded();
     await page.screenshot({path:path.join(out,'03-conversation-393x852@3x.png')});
-    await page.locator('.shime-hero').scrollIntoViewIfNeeded();
-    await page.screenshot({path:path.join(out,'04-closing-menu-393x852@3x.png')});
-    await page.locator('.shime-hero .big-btn').click();
-    await page.screenshot({path:path.join(out,'05-closing-intro-393x852@3x.png')});
+    if (await page.locator('.shime-hero, .shime-result, .vote-grid').count()) throw new Error('Removed closing UI still rendered');
+    if (await page.evaluate(() => !!GAMES.shime)) throw new Error('Closing game remains registered');
     fs.writeFileSync(path.join(out, 'qa.json'), JSON.stringify({viewport:'393x852@3x',screenPixels:'1179x2556',gameCards:games,headings,inputs:results,source:'Actual HTML rendered in desktop Chromium mobile emulation; screenshots are QA assets, not native iOS captures',passed:true},null,2)+'\n');
-    console.log('PASS: mobile screenshot QA, input widths, game categories and closing intro');
+    console.log('PASS: mobile screenshot QA, input widths, 19 game cards and absence of deleted closing feature');
   } finally {
     await browser.close();
   }
