@@ -7,7 +7,7 @@
 - Bundle ID：`jp.allsunday1122.nomikaiarcade`
 - App Store Connect ID：`6794847479`
 - Version：1.0.0
-- 次の修正版Build：13（未署名・Apple未登録。最新Apple登録済みはBuild 12）
+- 審査対象Build：13（署名IPA生成、Apple VALID／内部TestFlight対象、App Review未提出）
 - 主カテゴリ：ゲーム／カジュアル
 - 対応：iPhone専用／日本語
 - 価格：無料（既存のApp Store Connect設定は現物未確認）
@@ -88,4 +88,4 @@ BGMと効果音の切り替えに対応。プレイヤー名、ミス・パス�
 
 - 利用者指示により「〆にどうぞ」を削除し19ゲームへ戻す。過去の20ゲーム版の説明はApple掲載から撤去。
 - プライバシーポリシーからセッション履歴・秘密投票結果の記載を撤去する。
-- Build13のApple処理、実機確認とスクリーンショット差替えは未完了。本番審査には提出しない。
+- Build13のApple処理VALIDと選択ビルド紐付けをAPIで確認。実機QA・スクリーンショット差替えは未完了。本番審査には提出しない。
