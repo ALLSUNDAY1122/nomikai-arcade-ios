@@ -1,9 +1,7 @@
-# Support Site Status｜2026-10-31 確認事項
+# 呑み処アーケード｜公開サポートサイト（2026-11-01）
 
-- サポートURL：https://nomikai-arcade-support.bon110159.chatgpt.site/
-- プライバシーポリシーURL：https://nomikai-arcade-support.bon110159.chatgpt.site/privacy
-- GitHub内`PRIVACY_POLICY.md`は広告なしBuild 11候補に合わせて改訂中。
-- **公開サイトはGitHubのMarkdown更新だけでは書き換わらない。**
-- 2026-07-26の記録には旧公開サイトがHTTP 200だった旨があるが、2026-10-31時点の表示本文は未照合。
-- 現在の公開サイトがAdMob／UMP利用中と記載している場合は、修正完了まで本番申請しない。
-- サポート連絡先の公開内容、App Store ConnectのサポートURL／Privacy Policy URL、年齢区分との整合を照合する。
+- サポートURL：https://allsunday1122.github.io/nomikai-arcade-support/
+- プライバシーポリシーURL：https://allsunday1122.github.io/nomikai-arcade-support/privacy/
+- 2026-11-01 利用者指示により「〆にどうぞ」削除。19ゲーム版に更新。
+- GitHub Pagesの公開2ページにHTTP 200、19ゲーム説明・秘密投票説明の撤去を実地HTTPテスト済み（run 41260471486）。
+- App Store ConnectのURL・プライバシー情報と広告なし実装の整合は別途審査前確認する。
