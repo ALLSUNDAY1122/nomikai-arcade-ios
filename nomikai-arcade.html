@@ -80,9 +80,9 @@ input{font-family:inherit;}
 .count-btn{flex:1;padding:11px 0;border-radius:12px;background:var(--card2);color:var(--dim);font-size:16px;transition:transform .1s;}
 .count-btn:active{transform:scale(.95);}
 .count-btn.on{background:var(--gold);color:#3a2c08;box-shadow:0 0 16px rgba(242,179,61,.4);}
-.name-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.name-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;min-width:0;}
 .pava{width:38px;height:38px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;background:var(--card2);border:2px solid var(--av,#f2b33d);}
-.name-input{flex:1;padding:10px 12px;border:none;border-radius:10px;background:var(--card2);color:var(--paper);font-size:15px;font-weight:700;user-select:text;-webkit-user-select:text;}
+.name-input{flex:1 1 0;min-width:0;max-width:100%;padding:10px 12px;border:none;border-radius:10px;background:var(--card2);color:var(--paper);font-size:15px;font-weight:700;user-select:text;-webkit-user-select:text;}
 .name-input::placeholder{color:var(--dim);}
 .tally-row{display:flex;justify-content:space-between;align-items:center;padding:9px 2px;border-bottom:1px dashed #3c3558;font-weight:900;font-size:14px;}
 .tally-row:last-of-type{border-bottom:none;}
@@ -874,7 +874,7 @@ function loadState(){
     if(typeof d.bgmOn === 'boolean') BGM.on = d.bgmOn;
   }catch(e){}
 }
-const tally = {};   // 名前 → 飲んだ回数(今夜の戦績)
+const tally = {};   // 名前 → ミス・パス回数(今夜の戦績)
 function players(){ return Array.from({length: playerCount}, (_, i) => playerNames[i].trim() || `プレイヤー${i+1}`); }
 function avatarOf(name){ const i = players().indexOf(name); return i >= 0 ? AV(i, 20) : IC.tokkuri(20); }
 
@@ -903,7 +903,11 @@ let currentGame = null;
 let leaveHooks = [];
 function onLeave(fn){ leaveHooks.push(fn); }
 function runLeave(){ leaveHooks.forEach(f => { try{ f(); }catch(e){} }); leaveHooks = []; }
-function openGame(id){ runLeave(); currentGame = id; clearTimers(); hideResult(); logGameOpen(id); BGM.play(LOVE_SET.has(id) ? 'love' : 'friend'); GAMES[id].start(); window.scrollTo(0,0); }
+function openGame(id){
+  if(!GAMES[id]) return;
+  runLeave(); currentGame = id; clearTimers(); hideResult(); logGameOpen(id);
+  BGM.play(LOVE_SET.has(id) ? 'love' : 'friend'); GAMES[id].start(); window.scrollTo(0,0);
+}
 function goHome(){ runLeave(); clearTimers(); hideResult(); currentGame = null; BGM.play('home'); renderHome(); window.scrollTo(0,0); }
 function toggleSound(){ SFX.on = !SFX.on; const b = $('#sndbtn'); if(b) b.innerHTML = SFX.on ? IC.spkOn(20) : IC.spkOff(20); if(SFX.on) SFX.ok(); saveState(); }
 function toggleBgm(){ SFX.tap(); BGM.toggle(); const b = $('#bgmbtn'); if(b) b.innerHTML = BGM.on ? IC.noteOn(20) : IC.noteOff(20); saveState(); }
@@ -939,8 +943,8 @@ function turnBadge(name, suffix){
 }
 
 /* =============== 結果演出 =============== */
-const LOSE_WORDS = ['今日の主役はキミだ。','神様は見ていた。','いい飲みっぷり、期待してます。','これも宴の華。','次は勝てる。たぶん。','酒は罰ではなく祝福(ということにしよう)。'];
-function announceResult({title='結果発表', body='', sub='', stamp='飲', color='var(--red)', losers=[], celebrate=false, outMode=false}){
+const LOSE_WORDS = ['今日の主役はキミだ。','神様は見ていた。','いい反応、期待してます。','これも宴の華。','次は勝てる。たぶん。','負けても楽しめれば勝ち。'];
+function announceResult({title='結果発表', body='', sub='', stamp='挑', color='var(--red)', losers=[], celebrate=false, outMode=false}){
   losers.forEach(n => { tally[n] = (tally[n]||0) + 1; }); saveState();
   overlay.innerHTML = `<div class="drumwrap"><div class="drum disp">結 果 発 表</div><div class="drum-dots">● ● ●</div></div>`;
   overlay.classList.add('show');
@@ -996,7 +1000,7 @@ function renderHome(){
       <div class="lantern"><i></i><span>処</span></div>
     </div>
     <h1 class="site-title">呑み処アーケード</h1>
-    <div class="site-sub">— スマホ1台で遊ぶ 飲み会ゲーム十番勝負 —</div>
+    <div class="site-sub">— スマホ1台で遊ぶ 19のミニゲーム —</div>
     <button class="big-btn gold" id="omakase" style="margin-bottom:18px" onclick="omakasePick()">${IC.dice(18)} おまかせで1本(ランダム)</button>
     <div class="panel">
       <h3>${IC.users(15)} 本日のお客さま(人数と名前)</h3>
@@ -1011,16 +1015,16 @@ function renderHome(){
     </div>
     ${hasTally ? `
     <div class="panel">
-      <h3>${IC.beer(15)} 今夜の戦績(飲んだ回数)</h3>
+      <h3>${IC.medal(15)} 今夜の戦績(ミス・パス回数)</h3>
       ${names.slice().sort((a,b)=>(tally[b]||0)-(tally[a]||0)).map(n=>`
-        <div class="tally-row"><span>${avatarOf(n)} ${esc(n)}</span><span class="beers">${IC.beer(14).repeat(Math.min(tally[n]||0,8))}<b> ${tally[n]||0}</b></span></div>`).join('')}
+        <div class="tally-row"><span>${avatarOf(n)} ${esc(n)}</span><span class="beers">${IC.medal(14).repeat(Math.min(tally[n]||0,8))}<b> ${tally[n]||0}</b></span></div>`).join('')}
       <button class="mini-btn" onclick="SFX.tap();resetTally()">戦績をリセット</button>
     </div>` : ''}
     <div class="section-label">${IC.lantern(18)} <b>友人の部</b>(気楽にワイワイ)</div>
     <div class="fuda-grid">${friendGames.map(g=>fuda(g,false)).join('')}</div>
     <div class="section-label">${IC.sakura(18)} <b>友人以上恋人未満の部</b>(ちょっとドキドキ)</div>
     <div class="fuda-grid">${loveGames.map(g=>fuda(g,true)).join('')}</div>
-    <div class="site-sub" style="margin-top:26px;line-height:2">お酒は二十歳になってから。むちゃな一気飲みは禁止。<br>ソフトドリンクでも全力で楽しめます</div>`;
+    <div class="site-sub" style="margin-top:26px;line-height:2">飲酒を求めるルールはありません。<br>飲み物がなくても楽しめます</div>`;
 }
 function setCount(n){ playerCount = n; saveState(); renderHome(); }
 function resetTally(){ for(const k in tally) delete tally[k]; saveState(); renderHome(); }
@@ -1030,12 +1034,12 @@ const TOPICS = ['赤いもの','丸いもの','コンビニで買えるもの','
 
 const Q1 = ['初恋はいつだった?','好きなタイプを一言で言うと?','最近キュンとした瞬間は?','デートで行きたい場所は?','恋人にするなら年上派?年下派?','学生時代、正直モテた?','惚れっぽいタイプ?一途タイプ?','好きな人ができたらどうアプローチする?','理想の告白シチュエーションは?','恋人と友達、予定がかぶったらどっち優先?','第一印象で人を好きになったことある?','恋人に呼ばれたいあだ名は?'];
 const Q2 = ['この中で一番モテそうな人は?','この中で性格が一番タイプな人は?','いま、気になる人はいる?','この中の誰かと二人で飲みに行くなら誰?','この中でハグしても違和感ない人は?','この中で「異性として見たことある」人、正直いる?','酔った勢いで連絡しちゃった経験、ある?','この中でLINEの返信が一番早く欲しい人は?','今日この飲み会、誰と話したくて来た?','ドキッとする異性のしぐさは?','隣に座りたい人を正直に言うと?','最後に胸が高鳴ったのはいつ、どんな時?'];
-const Q3 = ['この中で一番タイプな人は?','この中でキスできるとしたら誰?(無理なら飲む)','今夜、この中の誰かと手を繋いで帰れるなら誰を選ぶ?','この中の誰かと付き合える確率、誰と何%?','この中の誰かに告白されたら、OKする可能性ある?','この中で手をつないでもいいと思える人は?','この飲み会のあと二人で帰るなら誰と?','正直、今日誰かを意識してる?','過去、この場の誰かにドキッとした瞬間を白状して','この中で添い寝できる人は?(健全な意味で)','「今日カップル成立するなら誰と誰?」自分含みで予想して','いまフリー?好きな人はいる?本当のところ全部言って'];
+const Q3 = ['この中で一番タイプな人は?','この中でデートに誘うなら誰?(答えたくなければパス)','今夜、この中の誰かと手を繋いで帰れるなら誰を選ぶ?','この中の誰かと付き合える確率、誰と何%?','この中の誰かに告白されたら、OKする可能性ある?','この中で手をつないでもいいと思える人は?','この飲み会のあと二人で帰るなら誰と?','正直、今日誰かを意識してる?','過去、この場の誰かにドキッとした瞬間を白状して','この中で添い寝できる人は?(健全な意味で)','「今日カップル成立するなら誰と誰?」自分含みで予想して','いまフリー?好きな人はいる?本当のところ全部言って'];
 
 const KING_CMD = {
   k1: ['{A}は{B}の良いところを3つ言う','{A}は全員にお酌(またはお茶を注ぐ)をする','{A}はモノマネを一発披露する','{A}と{B}はハイタッチして乾杯する','{A}は次の注文を決めてよし','{A}は自分のプチ武勇伝をひとつ話す','{A}は10秒間笑ってはいけない(全員で笑わせてよし)','{A}と{B}は今日限定のあだ名で呼び合う','{A}は{B}に質問をひとつだけできる(拒否権なし)'],
-  k2: ['{A}と{B}は5秒間手をつなぐ','{A}は{B}に壁ドン(イスドン可)をキメる','{A}は{B}に「今日かわいいね/かっこいいね」と真顔で言う','{A}は{B}の頭をやさしくなでる','{A}と{B}は腕を組んで10秒キープ','{A}は{B}をデートに誘うセリフを言う(本気のトーンで)','{A}は{B}の耳元で「おつかれさま」とささやく','{A}と{B}は15秒間見つめ合う。笑ったら両方飲む','{A}は{B}の好きなところを恋愛目線で2つ言う','{A}は{B}の隣に席替えして肩を組んで乾杯'],
-  k3: ['{A}と{B}は10秒間ハグする','{A}は{B}に膝枕を30秒する(逆でも可)','{A}は{B}の耳元で「今日、ずっと見てた」とささやく','{A}と{B}はおでこをコツンと3秒くっつける','{A}は{B}を後ろからバックハグ5秒','{A}と{B}は至近距離15cmで10秒見つめ合う。笑ったら両方飲む','{A}は{B}と「恋人つなぎ」(指を絡めて)で10秒','{A}は{B}にお姫様抱っこ(無理ならおんぶ・肩車可)','{A}は{B}のほっぺを両手で包んで「かわいい」と言う','{A}は{B}に本気のトーンで「好きです」と言う(演技でもOK)','{A}は{B}の頭をなでながら「よしよし、今日もえらい」と言う','{A}は{B}の隣で「ねぇ」と甘えた声で呼びかける']
+  k2: ['{A}と{B}は5秒間手をつなぐ','{A}は{B}に壁ドン(イスドン可)をキメる','{A}は{B}に「今日かわいいね/かっこいいね」と真顔で言う','{A}は{B}の頭をやさしくなでる','{A}と{B}は腕を組んで10秒キープ','{A}は{B}をデートに誘うセリフを言う(本気のトーンで)','{A}は{B}の耳元で「おつかれさま」とささやく','{A}と{B}は15秒間見つめ合う。笑ったら2人ともチャレンジポイント1点','{A}は{B}の好きなところを恋愛目線で2つ言う','{A}は{B}の隣に席替えして肩を組んで乾杯'],
+  k3: ['{A}と{B}は10秒間ハグする','{A}は{B}に膝枕を30秒する(逆でも可)','{A}は{B}の耳元で「今日、ずっと見てた」とささやく','{A}と{B}はおでこをコツンと3秒くっつける','{A}は{B}を後ろからバックハグ5秒','{A}と{B}は至近距離15cmで10秒見つめ合う。笑ったら2人ともチャレンジポイント1点','{A}は{B}と「恋人つなぎ」(指を絡めて)で10秒','{A}は{B}にお姫様抱っこ(無理ならおんぶ・肩車可)','{A}は{B}のほっぺを両手で包んで「かわいい」と言う','{A}は{B}に本気のトーンで「好きです」と言う(演技でもOK)','{A}は{B}の頭をなでながら「よしよし、今日もえらい」と言う','{A}は{B}の隣で「ねぇ」と甘えた声で呼びかける']
 };
 
 
@@ -1211,7 +1215,7 @@ GAMES.reflex = {
       frame(this.name, `
         <div class="rules">
           <div class="rl"><span class="ri">${IC.bolt(16)}</span><span>画面が<b>緑</b>になった瞬間にタップ!</span></div>
-          <div class="rl"><span class="ri">${IC.clock(16)}</span><span>反応が<b>一番遅い人が一口</b>飲む。</span></div>
+          <div class="rl"><span class="ri">${IC.clock(16)}</span><span>反応が<b>一番遅い人がチャレンジポイント1点</b>。</span></div>
           <div class="rl"><span class="ri">${IC.ban(16)}</span><span>フライングは <b>+1500ms</b>。ときどき出る<b>赤いフェイント</b>に釣られるな!</span></div>
         </div>
         ${turnBadge(P[idx], 'さんの番')}
@@ -1283,7 +1287,7 @@ GAMES.bomb = {
     frame(this.name, `
       <div class="rules">
         <div class="rl"><span class="ri">${IC.grid(16)}</span><span>25マスから<b>好きなマスを選び、長押しで信管解除</b>。押してる間だけ緊張が続く。</span></div>
-        <div class="rl"><span class="ri">${IC.bomb(16)}</span><span>どこかに<b>爆弾</b>が眠っている。踏んだ人は<b>一口</b>!</span></div>
+        <div class="rl"><span class="ri">${IC.bomb(16)}</span><span>どこかに<b>爆弾</b>が眠っている。踏んだ人は<b>チャレンジポイント1点</b>!</span></div>
         <div class="rl"><span class="ri">${IC.gauge(16)}</span><span>開けるほど<b>危険度</b>が上がる…爆弾を全部残して生き延びたら<b>全員生還</b>!</span></div>
       </div>
       <div class="level-row">
@@ -1348,7 +1352,7 @@ GAMES.bomb = {
         'あーあ、やっちゃった。',
         '信管、外し方が逆だった説。',
         '今の一瞬、心臓止まったよね。',
-        'これは同情の余地なし。飲め。',
+        'これは惜しい。次は気をつけて。',
         '爆発オチ、みんな待ってた。',
         '勘が仕事してなかったね。',
         '運命はここに書いてあった。'
@@ -1404,7 +1408,7 @@ GAMES.assoc = {
     frame(this.name, `
       <div class="rules">
         <div class="rl"><span class="ri">${IC.mic(16)}</span><span>お題に合う言葉を<b>声に出して</b>答えたら「言えた!」をタップして次の人へ。</span></div>
-        <div class="rl"><span class="ri">${IC.clock(16)}</span><span>時間内に言えなかったら<b>一口</b>。制限時間は<b>どんどん短くなる</b>…!</span></div>
+        <div class="rl"><span class="ri">${IC.clock(16)}</span><span>時間内に言えなかったら<b>チャレンジポイント1点</b>。制限時間は<b>どんどん短くなる</b>…!</span></div>
         <div class="rl"><span class="ri">${IC.eye(16)}</span><span>かぶり・微妙な回答は周りがジャッジ!</span></div>
       </div>
       <div class="topic-card"><div class="lb">本日のお題</div><div class="tp">${esc(topic)}</div></div>
@@ -1449,16 +1453,16 @@ GAMES.assoc = {
   }
 };
 
-/* ---- 4. ロシアンお猪口 ---- */
+/* ---- 4. ミステリーカップ ---- */
 GAMES.cups = {
-  name:'ロシアンお猪口', desc:'当たりは即1杯の一発勝負。幸運の金杯も1つ眠る', icon:IC.tokkuri(26), time:'約1分', np:'2〜4人', heat:3,
+  name:'ミステリーカップ', desc:'当たりを引いたらチャレンジポイント。ボーナスカップも1つ', icon:IC.tokkuri(26), time:'約1分', np:'2〜4人', heat:3,
   start(){
     const P = players();
     frame(this.name, `
       <div class="rules">
-        <div class="rl"><span class="ri">${IC.tokkuri(16)}</span><span>8個のお猪口のうち<b>「当たり」が1つ</b>。引いたら<b>即1杯</b>の一発勝負!</span></div>
-        <div class="rl"><span class="ri">${IC.kin(16)}</span><span>さらにどこかに<b>幸運の金杯</b>が1つ。引いた人は<b>好きな相手を指名して一口飲ませられる</b>。</span></div>
-        <div class="rl"><span class="ri">${IC.refresh(16)}</span><span>シャッフル後、順番にひとつずつ開けていく。運命に乾杯。</span></div>
+        <div class="rl"><span class="ri">${IC.tokkuri(16)}</span><span>8個のカップのうち<b>「当たり」が1つ</b>。引いたら<b>チャレンジポイント1点</b>!</span></div>
+        <div class="rl"><span class="ri">${IC.kin(16)}</span><span>さらにどこかに<b>ボーナスカップ</b>が1つ。引いた人は<b>好きな相手を指名してチャレンジポイント1点を渡せる</b>。</span></div>
+        <div class="rl"><span class="ri">${IC.refresh(16)}</span><span>シャッフル後、順番にひとつずつ開けていく。運試しを楽しもう。</span></div>
       </div>
       <button class="big-btn" id="go">シャッフルして開始</button>`);
     $('#go').onclick = () => { SFX.tap(); play(); };
@@ -1468,14 +1472,14 @@ GAMES.cups = {
       let turn = 0, opened = 0, lock = true;
       frame(this.name, `
         <div class="turn-badge"><span><span class="em" id="tav">${avatarOf(P[0])}</span><b id="tn">${esc(P[0])}</b>&nbsp;さん、選んで</span></div>
-        <div class="cup-count">残り <b id="rc">8</b> 杯 / 当たり確率 <b id="pp">13%</b></div>
+        <div class="cup-count">残り <b id="rc">8</b> 個 / 当たり確率 <b id="pp">13%</b></div>
         <div class="cups" id="cups">${Array.from({length:8},(_,i)=>`<div class="cup shuf" style="animation-delay:${(i*37)%120}ms" data-i="${i}">${IC.ochoko(38)}</div>`).join('')}</div>
         <div class="center-txt" style="color:var(--dim);font-size:12px;font-weight:900" id="note">シャッフル中……</div>`);
       // シャッフル演出
       for(let i=0;i<7;i++) later(()=>SFX.tick(), 90 + i*110);
       later(() => {
         $$('.cup').forEach(c => c.classList.remove('shuf'));
-        const nt = $('#note'); if(nt) nt.textContent = '運命の一杯はどれだ';
+        const nt = $('#note'); if(nt) nt.textContent = '当たりのカップはどれだ';
         SFX.chime();
         lock = false;
       }, 950);
@@ -1494,23 +1498,23 @@ GAMES.cups = {
             SFX.boom(); shake(); flash('rgba(232,80,58,.55)');
             const r = c.getBoundingClientRect();
             FX.burst(r.left + r.width/2, r.top + r.height/2, ['#e8503a','#f2b33d','#fff']);
-            later(() => announceResult({body:`${esc(name)} が当たりを引いた!\n一発勝負、即1杯!ぐいっと`, losers:[name], stamp:'当'}), 650);
+            later(() => announceResult({body:`${esc(name)} が当たりを引いた!\n一発勝負、チャレンジポイント1点!`, losers:[name], stamp:'当'}), 650);
             return;
           }
           if(i === kin){
             c.classList.add('kin'); c.innerHTML = IC.kin(34);
             SFX.fanfare(); buzz(50); flash('rgba(242,179,61,.4)');
             FX.confetti(['#f2b33d','#ffd97a','#fff'], 50);
-            // 指名乾杯権:誰か1人に一口飲ませる
+            // ボーナス指名権:誰か1人へチャレンジポイントを渡す
             const nt = $('#note');
             if(nt){
-              nt.innerHTML = `<b style="color:var(--gold)">金杯!</b> ${esc(name)} さん、誰に一口飲ませる?<br><div style="margin-top:8px">${P.map((pp,pi)=>pi===turn?'':`<span class="pick-chip" data-p="${pi}" style="font-size:13px;padding:8px 14px">${AVATARS[pi]} ${esc(pp)}</span>`).join('')}</div>`;
+              nt.innerHTML = `<b style="color:var(--gold)">ボーナス!</b> ${esc(name)} さん、誰にチャレンジポイント1点を渡す?<br><div style="margin-top:8px">${P.map((pp,pi)=>pi===turn?'':`<span class="pick-chip" data-p="${pi}" style="font-size:13px;padding:8px 14px">${AVATARS[pi]} ${esc(pp)}</span>`).join('')}</div>`;
               $$('#note .pick-chip').forEach(ch => ch.onclick = () => {
                 const target = P[+ch.dataset.p];
                 tally[target] = (tally[target]||0) + 1; saveState();
-                SFX.gulp(); buzz(30); flash('rgba(242,179,61,.3)');
-                toast(name + ' の指名!' + target + ' が一口');
-                nt.textContent = '運命の一杯はどれだ';
+                SFX.tap(); buzz(30); flash('rgba(242,179,61,.3)');
+                toast(name + ' の指名!' + target + ' にチャレンジポイント1点');
+                nt.textContent = '当たりのカップはどれだ';
                 opened++; turn = (turn+1)%P.length;
                 $('#tn').textContent = P[turn]; $('#tav').innerHTML = avatarOf(P[turn]);
                 $('#rc').textContent = 8 - opened;
@@ -1537,14 +1541,14 @@ GAMES.cups = {
 
 /* ---- 5. 光の記憶 ---- */
 GAMES.simon = {
-  name:'光の記憶', desc:'光る順番を覚えて再現。一番早くミスした人が飲む', icon:IC.panels(26), time:'約3分', np:'2〜4人', heat:2,
+  name:'光の記憶', desc:'光る順番を覚えて再現。一番早くミスした人にチャレンジポイント1点', icon:IC.panels(26), time:'約3分', np:'2〜4人', heat:2,
   start(){
     const P = players();
     frame(this.name, `
       <div class="rules">
         <div class="rl"><span class="ri">${IC.bulb(16)}</span><span>パネルが<b>光る順番</b>を覚えて、同じ順にタップ!</span></div>
         <div class="rl"><span class="ri">${IC.gauge(16)}</span><span>成功するたび1音ずつ増えて、<b>だんだん速くなる</b>。</span></div>
-        <div class="rl"><span class="ri">${IC.beer(16)}</span><span><b>一番低いレベルで散った人</b>が飲み。</span></div>
+        <div class="rl"><span class="ri">${IC.medal(16)}</span><span><b>一番低いレベルでミスした人</b>にチャレンジポイント1点。</span></div>
       </div>
       <button class="big-btn" id="go">スタート</button>`);
     $('#go').onclick = () => { SFX.tap(); turnIntro(0, []); };
@@ -1625,7 +1629,7 @@ GAMES.roulette = {
       frame(this.name, `
         <div class="rules">
           <div class="rl"><span class="ri">${IC.target(16)}</span><span>深度を選んで<b>ルーレットを回す</b>。止まった人が質問に<b>正直に</b>答える。</span></div>
-          <div class="rl"><span class="ri">${IC.beer(16)}</span><span>どうしても無理なら<b>一口飲んでパス</b>OK。<b>5問</b>で今回は一区切り。</span></div>
+          <div class="rl"><span class="ri">${IC.medal(16)}</span><span>どうしても無理なら<b>パス</b>OK。<b>5問</b>で今回は一区切り。</span></div>
         </div>
         <div class="level-row">
           ${meta.map((m,i)=>`<button class="level-btn ${i===this.level?'on':''}" data-l="${i}">${m[0]}<br><b>${m[1]}</b><br><span style="font-size:10px">${m[2]}</span></button>`).join('')}
@@ -1690,7 +1694,7 @@ GAMES.king = {
         <div class="rl"><span class="ri">${IC.cardback(16)}</span><span>スマホを回して自分の札を<b>こっそり確認</b>(長押しでめくれる)。</span></div>
         <div class="rl"><span class="ri">${IC.crown(16)}</span><span>王様が出た人は名乗り出て、<b>指令ガチャ</b>を回す。</span></div>
         <div class="rl"><span class="ri">${IC.chili(16)}</span><span>辛さは3段階。番号は誰か分からないまま指令が下る…!</span></div>
-        <div class="rl"><span class="ri">${IC.beer(16)}</span><span>嫌な指令は無理せず<b>一口飲んでパス</b>OK。</span></div>
+        <div class="rl"><span class="ri">${IC.medal(16)}</span><span>嫌な指令は無理せず<b>パス</b>OK。</span></div>
       </div>
       ${P.length < 3 ? '<div class="center-txt" style="color:var(--dim);font-size:13px;margin-bottom:12px">※ 3人以上がおすすめ(2人でも一応遊べます)</div>' : ''}
       <button class="big-btn gold" id="go">札を配る</button>`);
@@ -1790,7 +1794,7 @@ GAMES.twister = {
         <div class="rules">
           <div class="rl"><span class="ri">${IC.twist(16)}</span><span>指令された<b>光る円</b>を、指で押さえて<b>そのままキープ</b>。交互に指が増えていく。</span></div>
           <div class="rl"><span class="ri">${IC.users(16)}</span><span>円は画面のあちこち——<b>腕が交差して2人の距離はゼロに</b>。</span></div>
-          <div class="rl"><span class="ri">${IC.burst(16)}</span><span>指を離す・円からズレる・<b>6秒以内に届かない</b>と負けて一口!最後は全員で10秒耐久。</span></div>
+          <div class="rl"><span class="ri">${IC.burst(16)}</span><span>指を離す・円からズレる・<b>6秒以内に届かない</b>と負けでチャレンジポイント1点!最後は全員で10秒耐久。</span></div>
         </div>
         <div style="margin-bottom:14px">
           ${P.map((p,i)=>`<span class="pick-chip ${sel.includes(i)?'on':''}" data-i="${i}">${AVATARS[i]} ${esc(p)}</span>`).join('')}
@@ -1957,8 +1961,8 @@ GAMES.quiz = {
     frame(this.name, `
       <div class="rules">
         <div class="rl"><span class="ri">${IC.bell(16)}</span><span>問題が出たら<b>自分のボタンを最速タップ</b>で回答権ゲット。</span></div>
-        <div class="rl"><span class="ri">${IC.mic(16)}</span><span><b>4択から正しい答えをタップ</b>。ハズレたら一口+次の1問はお休み。</span></div>
-        <div class="rl"><span class="ri">${IC.medal(16,1)}</span><span>全7問。<b>最下位ポイントの人</b>も一口。</span></div>
+        <div class="rl"><span class="ri">${IC.mic(16)}</span><span><b>4択から正しい答えをタップ</b>。ハズレたらチャレンジポイント1点+次の1問はお休み。</span></div>
+        <div class="rl"><span class="ri">${IC.medal(16,1)}</span><span>全7問。<b>最下位ポイントの人</b>もチャレンジポイント1点。</span></div>
       </div>
       <button class="big-btn gold" id="go">スタート</button>`);
     $('#go').onclick = () => { SFX.tap(); ask(); };
@@ -1998,8 +2002,8 @@ GAMES.quiz = {
           if(rightBtn) rightBtn.classList.add('safe');
           const n = P[bi];
           tally[n] = (tally[n]||0) + 1; saveState();
-          SFX.gulp(); buzz(30); flash('rgba(242,179,61,.3)');
-          toast(n + ':一口!次の1問はお休み');
+          SFX.tap(); buzz(30); flash('rgba(242,179,61,.3)');
+          toast(n + ':チャレンジポイント1点!次の1問はお休み');
           skipIdx = bi;
           later(() => { qi++; ask(); }, 900);
         }
@@ -2038,7 +2042,7 @@ GAMES.shake = {
         <div class="rules">
           <div class="rl"><span class="ri">${IC.shakeIc(16)}</span><span>順番に<b>8秒間スマホを振りまくる</b>。センサーが振り度を数値化!</span></div>
           <div class="rl"><span class="ri">${IC.ban(16)}</span><span>落とすなよ…!ストラップ or 両手推奨。</span></div>
-          <div class="rl"><span class="ri">${IC.beer(16)}</span><span><b>一番数値が低い人</b>が飲み。センサーが使えない端末は連打モードに。</span></div>
+          <div class="rl"><span class="ri">${IC.medal(16)}</span><span><b>一番数値が低い人</b>にチャレンジポイント1点。センサーが使えない端末は連打モードに。</span></div>
         </div>
         ${turnBadge(P[idx], 'さんの番')}
         <button class="big-btn gold" id="go">計測スタート</button>`);
@@ -2121,7 +2125,7 @@ GAMES.timing = {
         <div class="rules">
           <div class="rl"><span class="ri">${IC.watch(16)}</span><span>今回のターゲットは <b>${target} 秒</b>!ぴったりを狙ってストップ。</span></div>
           <div class="rl"><span class="ri">${IC.eyeoff(16)}</span><span>タイマーは<b>3秒で見えなくなる</b>。あとは体内時計だけが頼り。</span></div>
-          <div class="rl"><span class="ri">${IC.beer(16)}</span><span><b>誤差が一番大きい人が一口</b>。ぴったり賞(誤差0.05秒以内)は全員から称えられる。</span></div>
+          <div class="rl"><span class="ri">${IC.medal(16)}</span><span><b>誤差が一番大きい人にチャレンジポイント1点</b>。ぴったり賞(誤差0.05秒以内)は全員から称えられる。</span></div>
         </div>
         ${turnBadge(P[idx], 'さんの番')}
         <div class="reflex-pad idle" id="pad">タップでスタート<small>${target}秒を体で感じろ</small></div>`);
@@ -2254,7 +2258,7 @@ GAMES.telepathy = {
       <div class="rules">
         <div class="rl"><span class="ri">${IC.wave(16)}</span><span>同じお題に、全員が<b>こっそり回答を入力</b>。</span></div>
         <div class="rl"><span class="ri">${IC.sparkle(16)}</span><span>せーので公開!<b>誰かと一致したらセーフ</b>。全員一致なら奇跡。</span></div>
-        <div class="rl"><span class="ri">${IC.beer(16)}</span><span><b>誰とも揃わなかった人</b>が飲み。全員バラバラなら全員飲み!</span></div>
+        <div class="rl"><span class="ri">${IC.medal(16)}</span><span><b>誰とも揃わなかった人</b>にチャレンジポイント1点。全員バラバラなら全員に1点!</span></div>
       </div>
       <div class="topic-card"><div class="lb">お題</div><div class="tp" style="font-size:22px">${esc(topic)}</div></div>
       <button class="big-btn pink" id="go">回答スタート(${esc(P[0])} さんから)</button>`);
@@ -2333,7 +2337,7 @@ GAMES.vote = {
       <div class="rules">
         <div class="rl"><span class="ri">${IC.ballot(16)}</span><span>お題に対して、全員が<b>こっそり1票</b>入れる(自分に入れてもOK)。</span></div>
         <div class="rl"><span class="ri">${IC.eyeoff(16)}</span><span>公開されるのは<b>得票数だけ</b>。誰が入れたかは永遠の闇。</span></div>
-        <div class="rl"><span class="ri">${IC.beer(16)}</span><span><b>1位に選ばれた人</b>は全員から乾杯を受けて一口。</span></div>
+        <div class="rl"><span class="ri">${IC.medal(16)}</span><span><b>1位に選ばれた人</b>は全員から拍手を受けます。</span></div>
       </div>
       <div class="q-card deal"><div class="who">今回のお題</div><div class="q">${esc(q)}</div></div>
       <button class="big-btn pink" id="go">投票スタート(${esc(P[0])} さんから)</button>`);
@@ -2462,7 +2466,7 @@ GAMES.wolf = {
         <div class="rules">
           <div class="rl"><span class="ri">${IC.wolfIc(16)}</span><span>全員にワードが配られるが、<b>1人だけ違うワード(狼)</b>。自分が狼かは分からない。</span></div>
           <div class="rl"><span class="ri">${IC.chat(16)}</span><span>ワードを<b>直接言わずに</b>会話で探り合え。「それって甘い?」など質問が有効。</span></div>
-          <div class="rl"><span class="ri">${IC.ballot(16)}</span><span>時間が来たら<b>狼だと思う人に投票</b>。狼は当てられたら飲み、逃げ切ったら市民全員が飲み!</span></div>
+          <div class="rl"><span class="ri">${IC.ballot(16)}</span><span>時間が来たら<b>狼だと思う人に投票</b>。狼は当てられたら1点、逃げ切ったら市民全員に1点!</span></div>
         </div>
         <div class="level-row">
           <button class="level-btn ${self.mode==='n'?'on k1':''}" data-m="n">${IC.smile(18)}<br><b>通常モード</b><br><span style="font-size:10px">みんなで気楽に</span></button>
@@ -2569,7 +2573,7 @@ GAMES.wolf = {
               announceResult({title:'狼、御用', body:`狼は ${esc(P[wolfIdx])}!\n市民「${esc(maj)}」/ 狼「${esc(min)}」\n見事に見破られた…`, losers:[P[wolfIdx]], stamp:'狼', celebrate:true});
             } else {
               const citizens = P.filter((_,i)=>i!==wolfIdx);
-              announceResult({title:'狼の完全勝利', body:`狼 ${esc(P[wolfIdx])} は逃げ切った!\n市民「${esc(maj)}」/ 狼「${esc(min)}」\n騙された市民は全員飲み`, losers:citizens, stamp:'欺', color:'#5f6b85'});
+              announceResult({title:'狼の完全勝利', body:`狼 ${esc(P[wolfIdx])} は逃げ切った!\n市民「${esc(maj)}」/ 狼「${esc(min)}」\n騙された市民全員にチャレンジポイント1点`, losers:citizens, stamp:'欺', color:'#5f6b85'});
             }
           }, 500 * order.length + 1100);
         };
@@ -2583,7 +2587,7 @@ GAMES.wolf = {
 
 /* ---- 22. 呑みどころダービー ---- */
 GAMES.race = {
-  name:'呑みどころダービー', desc:'勝てば無傷、負ければ一口。接戦はゴール写真で判定', icon:IC.horse(26), time:'約2分', np:'2〜4人', heat:3,
+  name:'呑みどころダービー', desc:'勝てば無傷、負ければチャレンジポイント1点。接戦はゴール写真で判定', icon:IC.horse(26), time:'約2分', np:'2〜4人', heat:3,
   start(){
     const P = players();
     const FIELD = P.length;
@@ -2638,7 +2642,7 @@ GAMES.race = {
           <div class="rl"><span class="ri">${IC.horse(16)}</span><span>順番に<b>愛馬を1頭指名</b>。プレイヤーの馬だけのガチンコ勝負。</span></div>
           <div class="rl"><span class="ri">${IC.eye(16)}</span><span>脚質とオッズは<b>選んだあとのパドックで公開</b>。指名は勘だ!</span></div>
           <div class="rl"><span class="ri">${IC.target(16)}</span><span>接戦になったら<b>ゴール写真による写真判定</b>で決着!</span></div>
-          <div class="rl"><span class="ri">${IC.beer(16)}</span><span><b>優勝オーナー以外は全員一口</b>。勝てば無傷、1着争いがすべて!</span></div>
+          <div class="rl"><span class="ri">${IC.medal(16)}</span><span><b>優勝オーナー以外は全員チャレンジポイント1点</b>。勝てば無傷、1着争いがすべて!</span></div>
         </div>
         <button class="big-btn gold" id="go">出馬表を見る</button>`);
       $('#go').onclick = () => { SFX.tap(); pickTurn(0); };
@@ -2815,7 +2819,7 @@ GAMES.race = {
         <button class="big-btn gold" onclick="SFX.tap();openGame('race')">もう一レース</button>
         <button class="big-btn ghost" onclick="SFX.tap();goHome()">メニューへ</button>`);
       announceResult({
-        body:`優勝 ${esc(winH.nm)}!\nオーナー:${esc(winner)} は無傷\n他のオーナーは仲良く一口`,
+        body:`優勝 ${esc(winH.nm)}!\nオーナー:${esc(winner)} は無傷\n他のオーナーにはチャレンジポイント1点`,
         sub:`着差:${marginName(margin)}${photo ? '(写真判定)' : ''} / 単勝 ${winH.odds}倍`,
         losers, stamp:'負', celebrate:true
       });
@@ -2833,7 +2837,7 @@ GAMES.count30 = {
       <div class="rules">
         <div class="rl"><span class="ri">${IC.n30(16)}</span><span>1から順に、交代で数字を<b>声に出して</b>数え上げる。</span></div>
         <div class="rl"><span class="ri">${IC.chat(16)}</span><span>1回の番で言えるのは<b>連続する数字を3つまで</b>。いくつ言うかは自由。</span></div>
-        <div class="rl"><span class="ri">${IC.bomb(16)}</span><span><b>「30」を言った人が負け</b>で一口。29で回されたら…終わりだ。</span></div>
+        <div class="rl"><span class="ri">${IC.bomb(16)}</span><span><b>「30」を言った人が負け</b>でチャレンジポイント1点。29で回されたら…終わりだ。</span></div>
       </div>
       <button class="big-btn" id="go">先攻をルーレットで決める</button>`);
     $('#go').onclick = () => { SFX.tap(); spin(); };
@@ -2905,9 +2909,9 @@ GAMES.count30 = {
   }
 };
 
-/* ---- 10. 告白 or 飲む ---- */
+/* ---- 10. ホンネ or パス ---- */
 GAMES.truth = {
-  name:'告白 or 飲む', desc:'質問に正直に答えるか、逃げて飲むか。7問で結果発表', icon:IC.beer(26), time:'約3分', np:'2〜4人', heat:3,
+  name:'ホンネ or パス', desc:'質問に答えるかパスするか。7問で結果発表', icon:IC.beer(26), time:'約3分', np:'2〜4人', heat:3,
   start(){
     const P = players();
     const drinks = P.map(()=>0);
@@ -2919,7 +2923,7 @@ GAMES.truth = {
       frame(this.name, `
         <div class="rules">
           <div class="rl"><span class="ri">${IC.cardback(16)}</span><span>順番に質問カードをめくる。全<b>${LIMIT}問</b>で今回は終了。</span></div>
-          <div class="rl"><span class="ri">${IC.mic(16)}</span><span><b>正直に答える</b>か、<b>逃げて一口飲む</b>かの二択。</span></div>
+          <div class="rl"><span class="ri">${IC.mic(16)}</span><span><b>正直に答える</b>か、<b>答えずにパス</b>かの二択。</span></div>
           <div class="rl"><span class="ri">${IC.crown(16)}</span><span>${LIMIT}問終わると、今夜の<b>逃げ王</b>が発表される。</span></div>
         </div>
         <button class="big-btn pink" id="go">スタート(${esc(P[0])} さんから)</button>`);
@@ -2937,11 +2941,11 @@ GAMES.truth = {
         ${turnBadge(P[turn], 'さんへの質問')}
         <div class="q-card deal"><div class="who">Q.</div><div class="q">${esc(q)}</div></div>
         <button class="big-btn gold" id="honest">${IC.mic(18)} 正直に答える</button>
-        <button class="big-btn" id="drink">${IC.beer(18)} 逃げて飲む</button>
+        <button class="big-btn" id="drink">${IC.medal(18)} パスする</button>
         <button class="big-btn ghost" id="end" style="margin-top:20px">ここで終了して結果を見る</button>`);
       $('#honest').onclick = () => { SFX.ok(); turn = (turn+1)%P.length; ask(); };
       $('#drink').onclick = () => {
-        SFX.gulp(); buzz(30);
+        SFX.tap(); buzz(30);
         drinks[turn]++;
         tally[P[turn]] = (tally[P[turn]]||0) + 1; saveState();
         flash('rgba(242,179,61,.3)');

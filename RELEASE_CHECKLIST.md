@@ -1,70 +1,42 @@
-# Release Checklist
+# 本番審査提出チェックリスト｜呑み処アーケード（2026-10-31）
 
-## A. リリース候補
+対象：Version 1.0.0、**Build 13（署名・Apple処理結果を追跡中）**
 
-- [x] アプリ名を固定：呑み処アーケード
-- [x] Version / Buildを固定：1.0.0 / 1
-- [x] iPhone専用を明記
-- [x] 19ゲーム版HTMLを同梱
-- [x] P0・P1が0件というClaude引継ぎを確認
-- [x] 専用GitHub URLと対象コミットを固定
-- [x] ユーザーが申請を指示し、Bundle IDを固定
+## 実装とリポジトリ
 
-## B. Apple識別子
+- [x] 既存Codemagic／App Store Connect API連携の利用実績を確認
+- [x] Build 10の署名IPA生成・Publishing成功の証跡を確認
+- [x] 飲酒強制・ペナルティ文言をコードから除去、〆にどうぞの機能・UI・保存処理を完全削除
+- [x] 広告なしの実装とApp Review・App Storeメタデータの下書きを一致
+- [x] Build 13へ採番するCodemagic YAMLを作成
+- [x] PR #4のiOS CIおよびJavaScript構文検査が成功
+- [ ] Build 13の署名IPA生成・TestFlightアップロードが成功
+- [ ] App Store ConnectにBuild 13の処理完了が表示されたことを確認
 
-- [x] Explicit App IDを作成または確認
-- [x] Bundle ID `jp.allsunday1122.nomikaiarcade`の利用可能性を確認
-- [x] App Store Connectにアプリを作成
-- [x] ASC App ID `6794847479`を記録
-- [x] Notion、GitHub、App Store ConnectのVersionを一致
+## 実機TestFlight
 
-## C. Xcode
+- [ ] 起動時の白画面・クラッシュなし
+- [ ] 19ゲームの主要操作・終了が成功
+- [ ] パス、長押し、シェイク、WebAudioを確認
+- [ ] プレイヤー名とゲーム記録の再起動後の保存を確認
+- [ ] 機内モードでプレイ可能
+- [ ] 広告表示なし、想定外のトラッキング要求なし
+- [ ] P0／P1バグ0件
 
-- [x] `.xcodeproj`と共有Schemeを作成
-- [x] AppIcon、HTML、フォント、Privacy ManifestをResourcesへ追加
-- [x] iPhone専用・縦向き・iOS 16.0を設定
-- [x] Windows静的リリース検証に合格
-- [x] 430 × 932ブラウザQAで主要画面・localStorageを確認
-- [x] Codemagic申請設定を追加
-- [x] Apple DeveloperでApp Store配布プロファイルを生成
-- [ ] GitHubでCodemagicに`nomikai-arcade-ios`へのアクセスを追加
-- [ ] CodemagicでApp Store用署名ファイルを取得
-- [x] `xcodebuild -list`成功（GitHub Actions / Xcode 26.5）
-- [x] Simulator向けBuild成功（GitHub Actions / iOS Simulator SDK 26.5）
-- [x] Analyze成功（GitHub Actions / Xcode 26.5）
-- [ ] 署名付きIPA生成成功
-- [ ] App Store Connect Upload成功
+## App Store Connect
 
-## D. 内部TestFlight
+- [ ] 実際に存在するBuild 13を審査対象に設定
+- [ ] スクリーンショットがBuild 13のUIと一致
+- [ ] App Review Notes、説明、キーワード、年齢区分を反映
+- [x] 公開プライバシーポリシー／サポートサイトの表示本文を19ゲーム・広告なし版へ更新
+- [ ] App Privacy回答が最終IPAのSDK・挙動と一致
+- [ ] App Review連絡先、DSAなどの必須項目を確認
+- [ ] 以前のGuideline 4.3(b)却下理由を原文確認し、独自性・機能価値の不足リスクを審査
+- [ ] Appleに「審査に提出」操作を実行
+- [ ] 提出後のSubmission ID・Apple受付ステータスを記録
 
-- [ ] CodemagicからApp Store ConnectへUpload
-- [ ] Appleのビルド処理完了
-- [ ] 輸出コンプライアンス回答
-- [ ] 内部テストグループへBuildを割り当て
-- [ ] 所有者本人を内部テスターに追加
-- [ ] `TESTFLIGHT_ACCEPTANCE.md`を実機で完了
-- [ ] クラッシュ0件
-- [ ] P0・P1 0件
+## 提出ゲート
 
-## E. 掲載情報
+ソースコード整合だけで提出可としない。**実際の署名IPA、実機、公開表示、ASC設定、旧却下理由を確認するまで `submit_to_app_store: false` を維持する。**
 
-- [x] アプリ説明案
-- [x] サブタイトル・キーワード案
-- [x] 審査メモ案
-- [x] プライバシー回答案
-- [x] 1024pxアイコン
-- [x] サポート／プライバシーサイトの所有者限定プレビュー
-- [x] サポートURL公開
-- [x] プライバシーポリシーURL公開
-- [x] iPhoneスクリーンショット3枚を登録（1242 × 2688）
-- [x] カテゴリ決定（ゲーム／カジュアル・ファミリー、エンターテインメント）
-- [x] 年齢区分アンケート回答（18+、韓国19+）
-- [x] 価格・配信地域決定（無料／全175か国・地域）
-- [x] プライバシー回答「データの収集なし」を公開
-- [ ] DSA、電話番号、契約、税務、銀行状態確認
-
-## F. 人間承認ゲート
-
-- [ ] Buildを審査対象へ追加する直前の承認
-- [ ] 「審査に提出」直前の承認
-- [ ] 提出日時、Version / Build、状態、次回確認日をNotionへ記録
+追跡：GitHub Issue #2、PR #4。

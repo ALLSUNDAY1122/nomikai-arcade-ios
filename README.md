@@ -1,24 +1,27 @@
-# 呑み処アーケード iOS Wrapper
+# 呑み処アーケード iOS
 
-単一HTML版「呑み処アーケード」を、SwiftUIと`WKWebView`で表示するiPhone向けラッパーです。
+SwiftUI + WKWebViewにローカルHTMLを同梱した、2〜4人向けの19ゲーム版iPhoneアプリです。
 
-## ファイル
+## App Store
 
-- `NomikaiArcadeApp.swift`: アプリ起動点と縦画面固定
-- `ContentView.swift`: `WKWebView`、永続ストレージ、外部リンク処理
-- `nomikai-arcade.html`: 19ゲームを収録した本体
-- `PrivacyInfo.xcprivacy`: 現在の実装に対応するプライバシーマニフェスト
-- `Assets.xcassets`: 1024px App Storeアイコン
-- `Fonts`: オフライン表示用フォントとOFLライセンス
-- `SETUP.md`: Xcode、署名、TestFlightまでの手順
-- `XCODE_CI_REPORT.md`: macOS 26 / Xcode 26.5でのBuild・Analyze結果
+- App Store Connect ID：`6794847479`
+- Bundle ID：`jp.allsunday1122.nomikaiarcade`
+- Version：1.0.0
+- 最終配布証跡：Build 10（Codemagic署名IPA生成・Publishing成功）
+- 最新審査対応：Build 13候補（2026-10-31、審査提出未実施）
+- 基準ブランチ：`codex/nomikai-arcade-ios-release`
+- 審査対応ブランチ：`codex/nomikai-review-compliance-20261031`
+- レビュー用PR：https://github.com/ALLSUNDAY1122/nomikai-arcade-ios/pull/3
 
-Xcodeプロジェクトの作成手順は `SETUP.md` を参照してください。
+## 内容
 
-## リリース候補
+- `nomikai-arcade.html`：19ゲームの本体（飲酒ペナルティをゲーム内ポイントへ変更）
+- `NomikaiArcadeApp.swift` / `ContentView.swift`：iOSラッパー
+- `Assets.xcassets` / `Fonts`：オフライン用アセット
+- `PrivacyInfo.xcprivacy`：アプリプライバシーマニフェスト
+- `codemagic.yaml`：署名ビルドとTestFlight配布、**App Store本番審査提出は未有効化**
+- `Scripts/validate_release.ps1`：Windows静的チェック
+- `RELEASE_STATUS.md`：現状
+- `RELEASE_CHECKLIST.md`：未完了ゲート
 
-- Repository: `https://github.com/ALLSUNDAY1122/nomikai-arcade-ios`
-- Branch: `codex/nomikai-arcade-ios-release`
-- Tag: `v1.0.0-rc1`
-- Implementation baseline: `96c1e68e0f1092df993303ba1fb04cb7ddb0b820`
-- Xcode CI: `https://github.com/ALLSUNDAY1122/nomikai-arcade-ios/actions/runs/30201673162`
+既存のCodemagic/App Store Connect連携は利用する。新しいAPIキーの発行を前提としない。

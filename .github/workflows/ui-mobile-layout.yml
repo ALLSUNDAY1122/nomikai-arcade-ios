@@ -1,0 +1,39 @@
+name: Nomikai Mobile Layout QA Screenshots
+
+on:
+  push:
+    branches:
+      - codex/nomikai-review-compliance-20261031
+      - codex/nomikai-remove-shime-20261101
+    paths:
+      - scripts/test-mobile-layout.cjs
+      - .github/workflows/ui-mobile-layout.yml
+      - nomikai-arcade.html
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mobile-qa:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install headless test runtime
+        run: |
+          npm install --no-save --ignore-scripts playwright-core@1.55.1
+          command -v google-chrome || command -v chromium
+      - name: Run narrow iPhone viewport layout and screenshot QA
+        run: node scripts/test-mobile-layout.cjs
+      - name: Persist non-sensitive screenshot evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nomikai-mobile-qa-${{ github.run_id }}
+          path: artifacts/mobile-layout-qa/
+          if-no-files-found: ignore
+          retention-days: 30
