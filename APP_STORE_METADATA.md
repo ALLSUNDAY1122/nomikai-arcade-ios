@@ -7,7 +7,7 @@
 - Bundle ID：`jp.allsunday1122.nomikaiarcade`
 - App Store Connect ID：`6794847479`
 - Version：1.0.0
-- 最新TestFlight Build：12（署名済み・Apple処理/実機QA確認対象、本番審査未提出）
+- 次の修正版Build：13（未署名・Apple未登録。最新Apple登録済みはBuild 12）
 - 主カテゴリ：ゲーム／カジュアル
 - 対応：iPhone専用／日本語
 - 価格：無料（既存のApp Store Connect設定は現物未確認）
@@ -55,7 +55,7 @@ BGMと効果音の切り替えに対応。プレイヤー名、ミス・パス�
 ## 審査での回答
 
 - ログイン・課金・サブスクリプション：なし
-- 広告：なし（Build 11候補はGoogle Mobile Ads SDK／UMPを組み込まない）
+- 広告：なし（Build 13候補はGoogle Mobile Ads SDK／UMPを組み込まない）
 - 分析・トラッキング：なし（ローカルHTML内ANALYTICS_URLは空文字）
 - カメラ・マイク・位置情報・連絡先・写真へのアクセス：なし
 - 保存：名前、ローカル記録、音量設定を端末内のWebKit localStorageで管理
@@ -81,7 +81,7 @@ BGMと効果音の切り替えに対応。プレイヤー名、ミス・パス�
 
 - 旧App Store登録画像 01-relay-home.png / 02-relay-cup.png は現行Buildに存在しないリレーカップを表現するため要差替え。
 - 実機画像3枚のうちホーム1179×2556はAppleの受付寸法と一致するが、Build11の入力欄はみ出しを含むため提出不可。ほか2枚は709×1536で受付寸法外。
-- Build13では2〜4人の名前入力が親カード内に収まるCSSに修正し、Chromiumモバイル幅QAが合格。ただし実機TestFlightで未確認。
+- Build13候補にはBuild12で導入した入力欄CSS修正を維持。Chromiumモバイル幅QAと実機TestFlightで再確認する。
 - 新しい実機スクリーンショットを取得して旧画像と置換し、App Store Connectの画像一覧を再取得するまでApp Review提出しない。
 
 ## 2026-11-01 仕様変更
