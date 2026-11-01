@@ -6,7 +6,7 @@
 
 This candidate removes all instructions requiring or assigning alcohol consumption as a penalty. Players can enjoy the games without drinks. Challenges, missed answers, and passes are represented by in-game challenge points only. The game previously called "Confess or Drink" is now "Honesty or Pass," and "Russian Sake Cups" is now "Mystery Cups."
 
-The app has no account, purchases, subscriptions, advertising SDK, analytics SDK, tracking, or in-app advertising. All gameplay works offline. Player names, local game records, and sound settings are saved on the device using WebKit localStorage. The app does not request camera, microphone, photos, contacts, or location access.
+The app has no account, purchases, subscriptions, advertising SDK, analytics SDK, tracking, or in-app advertising. All gameplay works offline. Player names, local miss/pass counts, and sound settings are saved on the device using WebKit localStorage. The app does not request camera, microphone, photos, contacts, or location access.
 
 Review steps:
 1. Launch the app and select 2–4 players.
@@ -20,7 +20,7 @@ No test account is required.
 
 ## 申請担当者の注意
 
-- 本文はコード上の広告SDKなし・オフライン設計に合わせたもの。Build 11の署名IPA、実機、App Store Connectの状態は未確認。
+- 本文はコード上の広告SDKなし・オフライン設計に合わせたもの。Build 13の署名IPA・TestFlight実機・App Store Connect処理状態は申請前に現物確認する。
 - **前回のGuideline 4.3(b)による却下が、今回の表現修正だけで解消するとは断定しない。** 審査履歴の原文と新旧差分を照合する。
 - App Store Connectの掲載情報・App Privacy・スクリーンショット・サポート／Privacy Policy公開URLを、最終IPAと照合してから提出する。
 
