@@ -5,6 +5,7 @@ on:
     branches:
       - codex/nomikai-arcade-ios-release
       - codex/nomikai-review-compliance-20261031
+      - codex/nomikai-remove-shime-20261101
   workflow_dispatch:
 
 permissions:
@@ -42,22 +43,22 @@ jobs:
               raise SystemExit("No inline JavaScript found")
           js = match.group(1)
           definitions = re.findall(r"GAMES\.[A-Za-z0-9_]+\s*=", js)
-          if len(definitions) != 20:
-              raise SystemExit(f"Expected 20 game definitions, got {len(definitions)}")
-          if "ホンネ or パス" not in html or "ミステリーカップ" not in html or "〆にどうぞ" not in html:
-              raise SystemExit("Review-compliant game names missing")
-          if 'GAMES.shime = ' not in html or 'sessionGames' not in html:
-              raise SystemExit('Missing closing-game session persistence')
+          if len(definitions) != 19:
+              raise SystemExit(f"Expected 19 game definitions, got {len(definitions)}")
+          if "ホンネ or パス" not in html or "ミステリーカップ" not in html:
+              raise SystemExit("Required 19-game names missing")
+          if any(word in html for word in ("〆にどうぞ", "〆の一品", "GAMES.shime", "sessionGames", "lastClosingResult")):
+              raise SystemExit("Deleted Closing Dish game remains in HTML")
           for forbidden in ("一口飲", "飲ませ", "逃げて飲む", "笑ったら両方飲む"):
               if forbidden in html:
                   raise SystemExit(f"Forced-drinking wording: {forbidden}")
           cm = Path("codemagic.yaml").read_text(encoding="utf-8")
           if "submit_to_app_store: false" not in cm or "submit_to_testflight: true" not in cm:
               raise SystemExit("Unsafe Codemagic publishing contract")
-          if "if grep -q '〆にどうぞ'" in cm or "removed closing copy is still present" in cm:
-              raise SystemExit("Contradictory closing-game verification remains")
-          if "CURRENT_PROJECT_VERSION = 12;" not in cm:
-              raise SystemExit("Build 12 number missing in Codemagic")
+          if "removed closing game remains in signed IPA" not in cm:
+              raise SystemExit("Missing signed-IPA removal gate")
+          if "CURRENT_PROJECT_VERSION = 13;" not in cm:
+              raise SystemExit("Build 13 number missing in Codemagic")
           if ".name-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;min-width:0;}" not in html:
               raise SystemExit("Name input row min-width regression")
           if ".name-input{flex:1 1 0;min-width:0;max-width:100%" not in html:
