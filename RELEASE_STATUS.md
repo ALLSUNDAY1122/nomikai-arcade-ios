@@ -8,7 +8,7 @@
 - Version：1.0.0
 - 本番申請準備：Build 13候補（**未生成**）
 - 基準ブランチ：`codex/nomikai-arcade-ios-release`
-- 審査対応作業ブランチ：`codex/nomikai-review-compliance-20261031`
+- 審査対応作業ブランチ：`codex/nomikai-remove-shime-20261101`
 
 ## 2026-10-31に確認できた事実
 
@@ -20,7 +20,7 @@
 - Build 10は広告SDK・UMPを外して起動の切り分けを行う構成
 - 旧PR #1には、Build 1がGuideline 4.3(b)で却下された旨の記録あり
 - 現行の19ゲームには飲酒をペナルティとして求める表現が残っていたため、作業ブランチで表現修正
-- Apple側の現在のBuild処理・審査ステータスは本チャットから未取得
+- Apple側でBuild12 VALID、iOS1.0.0の審査対象はBuild12、状態PREPARE_FOR_SUBMISSIONと読み戻し済み（2026-11-01）
 
 ## 未完了
 
