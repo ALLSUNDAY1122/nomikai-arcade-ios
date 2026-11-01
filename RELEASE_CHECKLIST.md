@@ -1,6 +1,6 @@
 # 本番審査提出チェックリスト｜呑み処アーケード（2026-10-31）
 
-対象：Version 1.0.0、**Build 13（署名・Apple処理結果を追跡中）**
+対象：Version 1.0.0、**Build 13（Apple VALID・選択済み・内部TestFlight）**
 
 ## 実装とリポジトリ
 
@@ -10,8 +10,8 @@
 - [x] 広告なしの実装とApp Review・App Storeメタデータの下書きを一致
 - [x] Build 13へ採番するCodemagic YAMLを作成
 - [x] PR #4のiOS CIおよびJavaScript構文検査が成功
-- [ ] Build 13の署名IPA生成・TestFlightアップロードが成功
-- [ ] App Store ConnectにBuild 13の処理完了が表示されたことを確認
+- [x] Build 13の署名IPA生成・TestFlightアップロードが成功
+- [x] App Store ConnectでBuild 13 VALID、iOS1.0.0の審査対象Build13を読戻し確認
 
 ## 実機TestFlight
 
@@ -25,7 +25,7 @@
 
 ## App Store Connect
 
-- [ ] 実際に存在するBuild 13を審査対象に設定
+- [x] 実際に存在するBuild 13を審査対象に設定
 - [ ] スクリーンショットがBuild 13のUIと一致
 - [ ] App Review Notes、説明、キーワード、年齢区分を反映
 - [x] 公開プライバシーポリシー／サポートサイトの表示本文を19ゲーム・広告なし版へ更新
