@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - codex/nomikai-review-compliance-20261031
+      - codex/nomikai-remove-shime-20261101
     paths:
       - scripts/test-mobile-layout.cjs
       - .github/workflows/ui-mobile-layout.yml
