@@ -1,0 +1,62 @@
+name: Prepare Nomikai 19-game App Store screenshots
+
+on:
+  push:
+    branches:
+      - release/nomikai-screenshots-20261103
+    paths:
+      - .github/workflows/prepare-appstore-screenshots-20261103.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Render the 19-game application UI, verify no closing game
+        run: |
+          npm install --no-save --ignore-scripts playwright-core@1.55.1
+          node scripts/test-mobile-layout.cjs
+      - name: Convert faithful HTML-render screenshots to accepted JPEG dimensions
+        run: |
+          python3 -m pip install --disable-pip-version-check Pillow
+          python3 - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          import base64, hashlib, json
+          root=Path("artifacts/mobile-layout-qa")
+          out=Path("automation/app2-002/screenshots/20261103")
+          out.mkdir(parents=True, exist_ok=True)
+          entries=[]
+          for index,label in enumerate(("home","friends","conversation"),1):
+              png=list(root.glob(f"0{index}-*.png"))
+              if len(png)!=1:
+                  raise SystemExit(f"expected one screenshot for {index}, got {png}")
+              im=Image.open(png[0]).convert("RGB")
+              if im.size!=(1179,2556):
+                  raise SystemExit(f"unexpected screenshot size {im.size}")
+              file_name=f"0{index}-{label}-1179x2556.jpg"
+              jpeg=out/file_name
+              im.save(jpeg,format="JPEG",quality=88,subsampling=0,optimize=True)
+              data=jpeg.read_bytes()
+              if len(data)>700000:raise SystemExit(f"unexpected large screenshot {file_name}")
+              (out/(file_name+".b64")).write_text(base64.b64encode(data).decode("ascii")+"\n",encoding="ascii")
+              entries.append({"name":file_name,"sha256":hashlib.sha256(data).hexdigest(),"bytes":len(data),"width":1179,"height":2556})
+          (out/"manifest.json").write_text(json.dumps({"app_id":"6794847479","bundle_id":"jp.allsunday1122.nomikaiarcade","version":"1.0.0","build":"13","source":"app bundled nomikai-arcade.html rendered by Chromium mobile emulation","entries":entries},ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps(entries))
+          PY
+      - name: Commit screenshot transport to pinned QA branch only
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add automation/app2-002/screenshots/20261103/
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'qa: retain reproducible 19-game App Store screenshot assets'
+          git push origin HEAD:release/nomikai-screenshots-20261103
