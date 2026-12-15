@@ -53,12 +53,17 @@ jobs:
               if forbidden in html:
                   raise SystemExit(f"Forced-drinking wording: {forbidden}")
           cm = Path("codemagic.yaml").read_text(encoding="utf-8")
-          if "submit_to_app_store: false" not in cm or "submit_to_testflight: true" not in cm:
+          if "submit_to_app_store: false" not in cm or "submit_to_testflight: false" not in cm or "auth: integration" not in cm:
               raise SystemExit("Unsafe Codemagic publishing contract")
           if "removed closing game remains in signed IPA" not in cm:
               raise SystemExit("Missing signed-IPA removal gate")
-          if "CURRENT_PROJECT_VERSION = 13;" not in cm:
-              raise SystemExit("Build 13 number missing in Codemagic")
+          project = Path("NomikaiArcade.xcodeproj/project.pbxproj").read_text(encoding="utf-8")
+          for key in ("CURRENT_PROJECT_VERSION = 14;", "MARKETING_VERSION = 1.0.1;"):
+              if project.count(key) != 2 or key not in cm:
+                  raise SystemExit(f"Version mismatch: {key}")
+          for key, expected in (("CFBundleVersion","14"), ("CFBundleShortVersionString","1.0.1")):
+              if not any(f"Print :{key}'" in line and f"grep -Fxq '{expected}'" in line for line in cm.splitlines()):
+                  raise SystemExit(f"Missing IPA check: {key}")
           if ".name-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;min-width:0;}" not in html:
               raise SystemExit("Name input row min-width regression")
           if ".name-input{flex:1 1 0;min-width:0;max-width:100%" not in html:

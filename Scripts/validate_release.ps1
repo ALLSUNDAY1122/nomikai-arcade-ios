@@ -74,8 +74,8 @@ $pbxprojPath = Join-Path $project 'NomikaiArcade.xcodeproj\project.pbxproj'
 if (Test-Path -LiteralPath $pbxprojPath) {
     $pbxproj = Get-Content -Raw -LiteralPath $pbxprojPath
     Assert-True ($pbxproj -match 'PRODUCT_BUNDLE_IDENTIFIER = jp\.allsunday1122\.nomikaiarcade;') 'Bundle ID mismatch'
-    Assert-True ($pbxproj -match 'MARKETING_VERSION = 1\.0\.0;') 'Version mismatch'
-    Assert-True ($pbxproj -match 'CURRENT_PROJECT_VERSION = 1;') 'Build number mismatch'
+    Assert-True (([regex]::Matches($pbxproj, 'MARKETING_VERSION = 1\.0\.1;')).Count -eq 2) 'Version mismatch'
+    Assert-True (([regex]::Matches($pbxproj, 'CURRENT_PROJECT_VERSION = 14;')).Count -eq 2) 'Build number mismatch'
     Assert-True ($pbxproj -match 'TARGETED_DEVICE_FAMILY = 1;') 'Target must be iPhone-only'
 }
 

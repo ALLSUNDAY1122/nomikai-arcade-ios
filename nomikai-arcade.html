@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>呑み処アーケード</title>
 <style>
-@font-face{font-family:'RocknRoll One';font-style:normal;font-weight:400;font-display:swap;src:url('RocknRollOne-Regular.ttf') format('truetype');}
-@font-face{font-family:'Zen Maru Gothic';font-style:normal;font-weight:500;font-display:swap;src:url('ZenMaruGothic-Medium.ttf') format('truetype');}
-@font-face{font-family:'Zen Maru Gothic';font-style:normal;font-weight:700;font-display:swap;src:url('ZenMaruGothic-Bold.ttf') format('truetype');}
-@font-face{font-family:'Zen Maru Gothic';font-style:normal;font-weight:900;font-display:swap;src:url('ZenMaruGothic-Black.ttf') format('truetype');}
+@font-face{font-family:'RocknRoll One';font-style:normal;font-weight:400;font-display:swap;src:url('RocknRollOne-Regular.ttf') format('truetype'),url('Fonts/RocknRollOne-Regular.ttf') format('truetype');}
+@font-face{font-family:'Zen Maru Gothic';font-style:normal;font-weight:500;font-display:swap;src:url('ZenMaruGothic-Medium.ttf') format('truetype'),url('Fonts/ZenMaruGothic-Medium.ttf') format('truetype');}
+@font-face{font-family:'Zen Maru Gothic';font-style:normal;font-weight:700;font-display:swap;src:url('ZenMaruGothic-Bold.ttf') format('truetype'),url('Fonts/ZenMaruGothic-Bold.ttf') format('truetype');}
+@font-face{font-family:'Zen Maru Gothic';font-style:normal;font-weight:900;font-display:swap;src:url('ZenMaruGothic-Black.ttf') format('truetype'),url('Fonts/ZenMaruGothic-Black.ttf') format('truetype');}
 :root{
   --night:#171423;
   --card:#241f38;
@@ -79,6 +79,12 @@ input{font-family:inherit;}
 .count-row{display:flex;gap:8px;margin-bottom:12px;}
 .count-btn{flex:1;padding:11px 0;border-radius:12px;background:var(--card2);color:var(--dim);font-size:16px;transition:transform .1s;}
 .count-btn:active{transform:scale(.95);}
+.quick-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 12px}
+.quick-row button{background:var(--card2);border:1px solid #705639;border-radius:12px;padding:10px 2px;font-size:15px;color:var(--gold)}
+.quick-row small{display:block;color:var(--paper);font-size:11px;margin-top:4px}
+.invite{display:block;text-align:center;font-size:14px;font-weight:700;color:inherit;padding:12px 0;text-underline-offset:4px}
+.result-card .invite{margin-top:6px}
+#overlay .result-card{max-height:100%;overflow-y:auto;overflow-wrap:anywhere}
 .count-btn.on{background:var(--gold);color:#3a2c08;box-shadow:0 0 16px rgba(242,179,61,.4);}
 .name-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;min-width:0;}
 .pava{width:38px;height:38px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;background:var(--card2);border:2px solid var(--av,#f2b33d);}
@@ -128,7 +134,7 @@ input{font-family:inherit;}
 .big-btn + .big-btn{margin-top:12px;}
 .big-btn:disabled{opacity:.4;}
 .turn-badge{text-align:center;margin:4px 0 16px;}
-.turn-badge span{display:inline-flex;align-items:center;gap:8px;background:var(--card2);border:1px solid #3c3560;padding:8px 18px;border-radius:999px;font-size:15px;font-weight:900;}
+.turn-badge>span{display:inline-flex;align-items:center;gap:8px;background:var(--card2);border:1px solid #3c3560;padding:8px 18px;border-radius:999px;font-size:15px;font-weight:900;}
 .turn-badge b{color:var(--gold);}
 .turn-badge .em{font-size:18px;}
 .center-txt{text-align:center;}
@@ -911,11 +917,20 @@ function openGame(id){
 function goHome(){ runLeave(); clearTimers(); hideResult(); currentGame = null; BGM.play('home'); renderHome(); window.scrollTo(0,0); }
 function toggleSound(){ SFX.on = !SFX.on; const b = $('#sndbtn'); if(b) b.innerHTML = SFX.on ? IC.spkOn(20) : IC.spkOff(20); if(SFX.on) SFX.ok(); saveState(); }
 function toggleBgm(){ SFX.tap(); BGM.toggle(); const b = $('#bgmbtn'); if(b) b.innerHTML = BGM.on ? IC.noteOn(20) : IC.noteOff(20); saveState(); }
+const starters = {2:'timing',3:'quiz',4:'wolf'};
+function quickStart(n){
+  if(![2,3,4].includes(n)) return;
+  playerCount = n;
+  saveState();
+  SFX.tap();
+  openGame(starters[n]);
+}
 function omakasePick(){
   SFX.tap();
   const all = ['reflex','bomb','assoc','cups','simon','quiz','shake','timing','warikan','wolf','race','count30','roulette','king','twister','vote','couple','truth'];
-  const pool = all.filter(id => id !== lastOmakase);
-  const id = pick(pool.length ? pool : all);
+  const eligible = all.filter(id => playerCount >= 3 || (id !== 'king' && id !== 'wolf'));
+  const pool = eligible.filter(id => id !== lastOmakase);
+  const id = pick(pool.length ? pool : eligible);
   lastOmakase = id;
   const btn = $('#omakase');
   if(!btn){ openGame(id); return; }
@@ -963,6 +978,7 @@ function announceResult({title='結果発表', body='', sub='', stamp='挑', col
           <button class="rc-again" onclick="SFX.tap();openGame(currentGame)">もう一回</button>
           <button class="rc-home" onclick="SFX.tap();goHome()">メニューへ</button>
         </div>
+        <a class="invite" href="nomikai://invite">アプリを共有（名前・結果なし）</a>
       </div>`;
   }, 1550);
 }
@@ -1001,7 +1017,11 @@ function renderHome(){
     </div>
     <h1 class="site-title">呑み処アーケード</h1>
     <div class="site-sub">— スマホ1台で遊ぶ 19のミニゲーム —</div>
-    <button class="big-btn gold" id="omakase" style="margin-bottom:18px" onclick="omakasePick()">${IC.dice(18)} おまかせで1本(ランダム)</button>
+    <div class="quick-row" role="group" aria-label="人数別のおすすめ">
+      ${[2,3,4].map(n=>`<button onclick="quickStart(${n})">${n}人で開始<small>${GAMES[starters[n]].name}</small></button>`).join('')}
+    </div>
+    <button class="big-btn gold" id="omakase" onclick="omakasePick()">${IC.dice(18)} ${playerCount}人でおまかせ</button>
+    <a class="invite" href="nomikai://invite">友達にアプリを共有</a>
     <div class="panel">
       <h3>${IC.users(15)} 本日のお客さま(人数と名前)</h3>
       <div class="count-row">

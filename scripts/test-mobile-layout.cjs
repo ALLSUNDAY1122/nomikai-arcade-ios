@@ -17,6 +17,25 @@ const { chromium } = require('playwright-core');
     const page = await context.newPage();
     await page.goto(pathToFileURL(path.resolve('nomikai-arcade.html')).href, {waitUntil: 'load'});
     await page.locator('.name-input').first().waitFor();
+    const fontCount = await page.evaluate(async () => {
+      await document.fonts.ready;
+      const faces = Array.from(document.fonts);
+      await Promise.all(faces.map(face => face.load()));
+      return faces.filter(face => face.status === 'loaded').length;
+    });
+    if (fontCount !== 4) throw new Error('Expected 4 bundled fonts');
+    const expected = ['絶妙タイマー','早押し雑学バトル','ワードウルフ'];
+    for (const count of [2,3,4]) {
+      const start = page.locator('.quick-row button').nth(count - 2);
+      if (!await start.isVisible()) throw new Error('Missing quick start');
+      await start.click();
+      await page.locator('.topbar h2').waitFor();
+      if ((await page.locator('.topbar h2').innerText()) !== expected[count - 2] ||
+          await page.evaluate(() => players().length) !== count) throw new Error('Incorrect game or player count');
+      if (count === 2 && !await page.locator('.turn-badge .em svg').isVisible()) throw new Error('Missing avatar');
+      await page.locator('.back').click();
+      if (await page.locator('.invite').getAttribute('href') !== 'nomikai://invite') throw new Error('Invalid invite');
+    }
 
     for (const count of [2,3,4]) {
       await page.evaluate(n => setCount(n), count);

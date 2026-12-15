@@ -6,13 +6,14 @@ import WebKit
 struct ContentView: View {
     @State private var loadError: String?
     @State private var reloadID = UUID()
+    @State private var showingInvite = false
 
     var body: some View {
         ZStack {
             Color(red: 23 / 255, green: 20 / 255, blue: 35 / 255)
                 .ignoresSafeArea()
 
-            NomikaiWebView { message in
+            NomikaiWebView(onInvite: { showingInvite = true }) { message in
                 loadError = message
             }
             .id(reloadID)
@@ -24,6 +25,9 @@ struct ContentView: View {
         }
         .preferredColorScheme(.dark)
         .statusBarHidden(true)
+        .sheet(isPresented: $showingInvite) {
+            InviteSheet()
+        }
     }
 
     private func errorView(message: String) -> some View {
@@ -49,11 +53,22 @@ struct ContentView: View {
     }
 }
 
+private struct InviteSheet: UIViewControllerRepresentable {
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        let message = "スマホ1台で2〜4人対戦！呑み処アーケードで遊ぼう。"
+        let link = URL(string: "https://apps.apple.com/jp/app/id6794847479")!
+        return UIActivityViewController(activityItems: [message, link], applicationActivities: nil)
+    }
+
+    func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
+}
+
 private struct NomikaiWebView: UIViewRepresentable {
+    let onInvite: () -> Void
     let onError: (String) -> Void
 
     func makeCoordinator() -> Coordinator {
-        Coordinator(onError: onError)
+        Coordinator(onInvite: onInvite, onError: onError)
     }
 
     func makeUIView(context: Context) -> WKWebView {
@@ -97,9 +112,11 @@ private struct NomikaiWebView: UIViewRepresentable {
     func updateUIView(_ webView: WKWebView, context: Context) {}
 
     final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
+        private let onInvite: () -> Void
         private let onError: (String) -> Void
 
-        init(onError: @escaping (String) -> Void) {
+        init(onInvite: @escaping () -> Void, onError: @escaping (String) -> Void) {
+            self.onInvite = onInvite
             self.onError = onError
         }
 
@@ -115,6 +132,18 @@ private struct NomikaiWebView: UIViewRepresentable {
 
             let scheme = url.scheme?.lowercased()
             let isMainFrame = navigationAction.targetFrame?.isMainFrame ?? true
+
+            if scheme == "nomikai" {
+                decisionHandler(.cancel)
+                if url.absoluteString == "nomikai://invite",
+                   navigationAction.navigationType == .linkActivated,
+                   navigationAction.sourceFrame.isMainFrame,
+                   navigationAction.targetFrame?.isMainFrame == true,
+                   webView.url?.isFileURL == true {
+                    onInvite()
+                }
+                return
+            }
 
             if url.isFileURL || scheme == "about" || scheme == "data" || scheme == "blob" {
                 decisionHandler(.allow)
@@ -249,6 +278,10 @@ private enum WebContentInstaller {
             guard let bundledFontURL = Bundle.main.url(
                 forResource: name,
                 withExtension: fileExtension
+            ) ?? Bundle.main.url(
+                forResource: name,
+                withExtension: fileExtension,
+                subdirectory: "Fonts"
             ) else {
                 throw InstallError.bundledFontMissing(filename)
             }
