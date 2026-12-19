@@ -115,8 +115,8 @@ workflows:
             exit 1
           fi
           PLIST="$APP/Info.plist"
-          /usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$PLIST" | grep -Fxq '14'
-          /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$PLIST" | grep -Fxq '1.0.1'
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$PLIST" | grep -Fxq '19'
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$PLIST" | grep -Fxq '1.0.2'
           /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$PLIST" | grep -Fxq "$BUNDLE_ID"
           cmp nomikai-arcade.html "$HTML"
           for font in RocknRollOne-Regular.ttf ZenMaruGothic-Medium.ttf ZenMaruGothic-Bold.ttf ZenMaruGothic-Black.ttf; do
@@ -124,14 +124,14 @@ workflows:
           done
           /usr/libexec/PlistBuddy -c 'Print :ITSAppUsesNonExemptEncryption' "$PLIST" | grep -q 'false'
           if /usr/libexec/PlistBuddy -c 'Print :GADApplicationIdentifier' "$PLIST" >/dev/null 2>&1; then
-            echo 'FAIL: GADApplicationIdentifier exists in Build 14 isolation IPA'
+            echo 'FAIL: GADApplicationIdentifier exists in Build 19 isolation IPA'
             exit 1
           fi
           if find "$APP" -maxdepth 2 \( -name 'GoogleMobileAdsResources.bundle' -o -name 'UserMessagingPlatformResources.bundle' \) | grep -q .; then
-            echo 'FAIL: Google ad/UMP resource bundle exists in Build 14 isolation IPA'
+            echo 'FAIL: Google ad/UMP resource bundle exists in Build 19 isolation IPA'
             exit 1
           fi
-          echo 'PASS: signed Build 14 is core-only and contains the real 19-game HTML.'
+          echo 'PASS: signed Build 19 is core-only and contains the real 23-game HTML.'
     artifacts:
       - build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log
