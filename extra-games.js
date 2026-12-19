@@ -765,7 +765,30 @@ GAMES.dokodoko = {
     return [b.lat1 - (y - b.y) / b.h * (b.lat1 - b.lat0), b.lng0 + (x - b.x) / b.w * (b.lng1 - b.lng0)];
   },
   inOki(lat, lng){ return lat < 28.5 && lng < 132.5; },
-  xy(lat, lng){ return this.inOki(lat, lng) ? this.proj(lat, lng, this.OKI) : this.proj(lat, lng, this.MAIN); },
+  xy(lat, lng){
+    if(this._view){
+      const v = this._view;
+      return [v.ox + (lng - v.lng0) * v.kx, v.oy + (v.lat1 - lat) * v.ky];
+    }
+    return this.inOki(lat, lng) ? this.proj(lat, lng, this.OKI) : this.proj(lat, lng, this.MAIN);
+  },
+  unprojView(x, y){
+    const v = this._view;
+    return [v.lat1 - (y - v.oy) / v.ky, v.lng0 + (x - v.ox) / v.kx];
+  },
+  makeView(pref){
+    const pts = DOKODOKO_DATA.filter(d => d[1] === pref);
+    let la0 = 90, la1 = -90, lo0 = 999, lo1 = -999;
+    pts.forEach(d => { la0 = Math.min(la0, d[3]); la1 = Math.max(la1, d[3]); lo0 = Math.min(lo0, d[4]); lo1 = Math.max(lo1, d[4]); });
+    const padLa = Math.max(0.25, (la1 - la0) * 0.18), padLo = Math.max(0.25, (lo1 - lo0) * 0.18);
+    la0 -= padLa; la1 += padLa; lo0 -= padLo; lo1 += padLo;
+    const mid = (la0 + la1) / 2 * Math.PI / 180;
+    const wDeg = (lo1 - lo0) * Math.cos(mid), hDeg = la1 - la0;
+    const k = Math.min(348 / wDeg, 392 / hDeg);
+    const kx = k * Math.cos(mid), ky = k;
+    const ox = 6 + (348 - (lo1 - lo0) * kx) / 2, oy = 6 + (392 - (la1 - la0) * ky) / 2;
+    return {lat0: la0, lat1: la1, lng0: lo0, lng1: lo1, kx, ky, ox, oy};
+  },
   distKm(a, b){
     const R = 6371, dLa = (b[0] - a[0]) * Math.PI / 180, dLo = (b[1] - a[1]) * Math.PI / 180;
     const s = Math.sin(dLa / 2) ** 2 + Math.cos(a[0] * Math.PI / 180) * Math.cos(b[0] * Math.PI / 180) * Math.sin(dLo / 2) ** 2;
@@ -773,12 +796,13 @@ GAMES.dokodoko = {
   },
   mapSVG(pins, answer){
     let dots = '';
-    for(const d of DOKODOKO_DOTS){
+    const dotSrc = this._view ? DOKODOKO_DATA.filter(d => d[1] === this._pref).map(d => [d[3], d[4]]) : DOKODOKO_DOTS;
+    for(const d of dotSrc){
       const [x, y] = this.xy(d[0], d[1]);
-      dots += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.25" fill="#8a94b8" opacity=".75"/>`;
+      dots += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${this._view ? 2.2 : 1.25}" fill="#8a94b8" opacity=".75"/>`;
     }
     let s = `<rect x="0" y="0" width="360" height="404" fill="#1d2a44"/>${dots}`;
-    s += `<rect x="${this.OKI.x}" y="${this.OKI.y}" width="${this.OKI.w}" height="${this.OKI.h}" fill="rgba(20,28,48,.55)" stroke="#5a6b94" stroke-width="1.4"/><text x="${this.OKI.x + 4}" y="${this.OKI.y + 13}" font-size="9.5" fill="#c9d4f2" font-family="sans-serif">沖縄</text>`;
+    if(!this._view) s += `<rect x="${this.OKI.x}" y="${this.OKI.y}" width="${this.OKI.w}" height="${this.OKI.h}" fill="rgba(20,28,48,.55)" stroke="#5a6b94" stroke-width="1.4"/><text x="${this.OKI.x + 4}" y="${this.OKI.y + 13}" font-size="9.5" fill="#c9d4f2" font-family="sans-serif">沖縄</text>`;
     const pinCols = ['#f2b33d', '#4ecb71', '#f27ba9', '#5a8ff2'];
     (pins || []).forEach((p, i) => {
       const [x, y] = this.xy(p.lat, p.lng);
@@ -799,8 +823,11 @@ GAMES.dokodoko = {
   groupOf(q){ return q[0].split(' ')[0]; },
   start(){
     const P = players();
-    const QNUM = 5;
+    let QNUM = 5;
     let diff = 'shi';
+    let mode = 'national';
+    let pref = null;
+    const PREFS = [...new Set(DOKODOKO_DATA.map(d => d[1]))];
     const pools = {
       shi: DOKODOKO_DATA.filter(d => d[5] === 'shi'),
       machimura: DOKODOKO_DATA.filter(d => d[5] === 'machi' || d[5] === 'mura'),
@@ -813,6 +840,16 @@ GAMES.dokodoko = {
           <div class="rl"><span class="ri">${IC.users(16)}</span><span>全員が順番にピンを置く（他の人のピンは隠れる）。${QNUM}問の合計距離が一番遠い人が負け。</span></div>
           <div class="rl"><span class="ri">${IC.eye(16)}</span><span>結果発表で正解の都道府県・読み・キャッチフレーズも出る。</span></div>
         </div>
+        <div style="font-weight:900;margin-bottom:6px">モード</div>
+        <div style="display:flex;gap:8px;margin-bottom:12px">
+          <button class="count-btn ${mode==='national'?'on':''}" data-m="national">全国</button>
+          <button class="count-btn ${mode==='pref'?'on':''}" data-m="pref">県内</button>
+        </div>
+        ${mode === 'pref' ? `<div style="font-weight:900;margin-bottom:6px">都道府県を選んで</div>
+        <div style="max-height:180px;overflow-y:auto;display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;padding:2px">
+          <button class="count-btn ${pref===null?'on':''}" data-p="" style="flex:0 0 auto">ランダム</button>
+          ${PREFS.map(p => `<button class="count-btn ${pref===p?'on':''}" data-p="${esc(p)}" style="flex:0 0 auto">${esc(p)}</button>`).join('')}
+        </div>` : ''}
         <div style="font-weight:900;margin-bottom:6px">難易度</div>
         <div style="display:flex;gap:8px;margin-bottom:16px">
           <button class="count-btn ${diff==='shi'?'on':''}" data-d="shi">市のみ</button>
@@ -821,10 +858,23 @@ GAMES.dokodoko = {
         </div>
         <button class="big-btn" id="doko-go">第1問へ</button>
         <div style="font-size:11px;color:var(--dim);margin-top:12px;text-align:center">データ出典: Code for FUKUI localgovjp（CC0）</div>`);
-      $$('.count-btn').forEach(b => b.onclick = () => { diff = b.dataset.d; SFX.tap(); intro(); });
+      $$('.count-btn').forEach(b => b.onclick = () => {
+        SFX.tap();
+        if(b.dataset.d) diff = b.dataset.d;
+        if(b.dataset.m) mode = b.dataset.m;
+        if(b.dataset.p !== undefined) pref = b.dataset.p || null;
+        intro();
+      });
       $('#doko-go').onclick = () => {
         SFX.tap();
-        const pool = pools[diff].slice();
+        if(mode === 'pref'){
+          this._pref = pref || PREFS[rand(PREFS.length)];
+          this._view = this.makeView(this._pref);
+        } else {
+          this._pref = null;
+          this._view = null;
+        }
+        const pool = (mode === 'pref' ? pools[diff].filter(d => d[1] === this._pref) : pools[diff]).slice();
         const qs = [];
         const usedGroups = new Set();
         while(qs.length < QNUM && pool.length){
@@ -835,6 +885,7 @@ GAMES.dokodoko = {
           usedGroups.add(g);
           qs.push(cand);
         }
+        QNUM = qs.length;
         question(0, qs, P.map(() => 0));
       };
     };
@@ -844,7 +895,7 @@ GAMES.dokodoko = {
       const turn = (pi) => {
         frame(this.name, `
           <div class="q-card" style="border-color:var(--gold)">
-            <div class="who" style="color:var(--gold)">第${qi + 1}問 / ${QNUM}問</div>
+            <div class="who" style="color:var(--gold)">第${qi + 1}問 / ${QNUM}問${this._pref ? ' — ' + esc(this._pref) : ''}</div>
             <div class="q" style="font-size:30px">「${esc(q[0])}」</div>
             <div class="who">はどこ?</div>
           </div>
@@ -920,8 +971,12 @@ GAMES.dokodoko = {
           drag = null;
           if(wasDrag) return;
           const [x, y] = toMap(ev);
-          const inOkiBox = x >= this.OKI.x && x <= this.OKI.x + this.OKI.w && y >= this.OKI.y && y <= this.OKI.y + this.OKI.h;
-          const [lat, lng] = inOkiBox ? this.unproj(x, y, this.OKI) : this.unproj(x, y, this.MAIN);
+          let lat, lng;
+          if(this._view){ [lat, lng] = this.unprojView(x, y); }
+          else {
+            const inOkiBox = x >= this.OKI.x && x <= this.OKI.x + this.OKI.w && y >= this.OKI.y && y <= this.OKI.y + this.OKI.h;
+            [lat, lng] = inOkiBox ? this.unproj(x, y, this.OKI) : this.unproj(x, y, this.MAIN);
+          }
           pin = {lat, lng};
           SFX.tap(); buzz(10);
           drawPin();
