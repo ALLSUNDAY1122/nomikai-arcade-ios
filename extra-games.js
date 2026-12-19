@@ -790,6 +790,13 @@ GAMES.dokodoko = {
     }
     return s;
   },
+  phraseOf(q){
+    if(q[6]) return q[6];
+    const parent = q[0].split(' ')[0];
+    const p = DOKODOKO_DATA.find(d => d[0] === parent && d[6]);
+    return p ? p[6] : '';
+  },
+  groupOf(q){ return q[0].split(' ')[0]; },
   start(){
     const P = players();
     const QNUM = 5;
@@ -819,7 +826,15 @@ GAMES.dokodoko = {
         SFX.tap();
         const pool = pools[diff].slice();
         const qs = [];
-        for(let i = 0; i < QNUM; i++){ const j = rand(pool.length); qs.push(pool.splice(j, 1)[0]); }
+        const usedGroups = new Set();
+        while(qs.length < QNUM && pool.length){
+          const j = rand(pool.length);
+          const cand = pool.splice(j, 1)[0];
+          const g = this.groupOf(cand);
+          if(usedGroups.has(g)) continue;
+          usedGroups.add(g);
+          qs.push(cand);
+        }
         question(0, qs, P.map(() => 0));
       };
     };
@@ -839,28 +854,79 @@ GAMES.dokodoko = {
       };
       const place = (pi) => {
         let pin = null;
+        const view = {x: 0, y: 0, w: 360, h: 404};
         frame(this.name, `
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
             <span style="font-weight:900">第${qi + 1}問「${esc(q[0])}」</span>
             <span style="font-weight:900;color:var(--gold)">${esc(P[pi])} さん</span>
           </div>
-          <div id="doko-msg" style="text-align:center;font-weight:900;margin-bottom:6px">地図をタップしてピンを置いて</div>
-          <svg id="doko-map" viewBox="0 0 360 404" style="width:100%;border-radius:16px;display:block">${this.mapSVG([], null)}<g id="doko-pin"></g></svg>
+          <div id="doko-msg" style="text-align:center;font-weight:900;margin-bottom:6px">地図をタップしてピンを置いて（ドラッグで移動、＋で拡大）</div>
+          <div style="position:relative">
+            <svg id="doko-map" viewBox="0 0 360 404" style="width:100%;border-radius:16px;display:block;touch-action:none">${this.mapSVG([], null)}<g id="doko-pin"></g></svg>
+            <div style="position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:6px">
+              <button id="doko-zin" style="width:44px;height:44px;border-radius:50%;border:2px solid #fff;background:rgba(20,28,48,.85);color:#fff;font-size:22px;font-weight:900">＋</button>
+              <button id="doko-zout" style="width:44px;height:44px;border-radius:50%;border:2px solid #fff;background:rgba(20,28,48,.85);color:#fff;font-size:22px;font-weight:900">−</button>
+            </div>
+          </div>
           <button class="big-btn" id="doko-fix" style="margin-top:12px" disabled>ここで確定</button>`);
         const svg = $('#doko-map');
-        svg.addEventListener('click', (ev) => {
+        const applyView = () => {
+          svg.setAttribute('viewBox', `${view.x} ${view.y} ${view.w} ${view.h}`);
+          drawPin();
+        };
+        const drawPin = () => {
+          const g = $('#doko-pin');
+          if(!g) return;
+          if(!pin){ g.innerHTML = ''; return; }
+          const [px, py] = this.xy(pin.lat, pin.lng);
+          const sc = view.w / 360;
+          g.innerHTML = `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${(10 * sc).toFixed(1)}" fill="#f2b33d" stroke="#fff" stroke-width="${(2.4 * sc).toFixed(1)}"/><circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${(3 * sc).toFixed(1)}" fill="#e8503a"/>`;
+        };
+        const toMap = (ev) => {
           const r = svg.getBoundingClientRect();
-          const x = (ev.clientX - r.left) / r.width * 360;
-          const y = (ev.clientY - r.top) / r.height * 404;
+          return [view.x + (ev.clientX - r.left) / r.width * view.w, view.y + (ev.clientY - r.top) / r.height * view.h];
+        };
+        const zoom = (f) => {
+          const cx = pin ? this.xy(pin.lat, pin.lng)[0] : view.x + view.w / 2;
+          const cy = pin ? this.xy(pin.lat, pin.lng)[1] : view.y + view.h / 2;
+          const nw = Math.max(45, Math.min(360, view.w * f));
+          const nh = nw * 404 / 360;
+          view.x = Math.max(0, Math.min(360 - nw, cx - nw / 2));
+          view.y = Math.max(0, Math.min(404 - nh, cy - nh / 2));
+          view.w = nw; view.h = nh;
+          applyView();
+        };
+        $('#doko-zin').onclick = () => { SFX.tap(); zoom(0.55); };
+        $('#doko-zout').onclick = () => { SFX.tap(); zoom(1.8); };
+        let drag = null;
+        svg.addEventListener('pointerdown', (ev) => {
+          drag = {sx: ev.clientX, sy: ev.clientY, vx: view.x, vy: view.y, moved: false};
+          svg.setPointerCapture(ev.pointerId);
+        });
+        svg.addEventListener('pointermove', (ev) => {
+          if(!drag) return;
+          const dx = ev.clientX - drag.sx, dy = ev.clientY - drag.sy;
+          if(Math.abs(dx) + Math.abs(dy) > 7) drag.moved = true;
+          if(drag.moved){
+            const r = svg.getBoundingClientRect();
+            view.x = Math.max(0, Math.min(360 - view.w, drag.vx - dx / r.width * view.w));
+            view.y = Math.max(0, Math.min(404 - view.h, drag.vy - dy / r.height * view.h));
+            applyView();
+          }
+        });
+        svg.addEventListener('pointerup', (ev) => {
+          if(!drag) return;
+          const wasDrag = drag.moved;
+          drag = null;
+          if(wasDrag) return;
+          const [x, y] = toMap(ev);
           const inOkiBox = x >= this.OKI.x && x <= this.OKI.x + this.OKI.w && y >= this.OKI.y && y <= this.OKI.y + this.OKI.h;
           const [lat, lng] = inOkiBox ? this.unproj(x, y, this.OKI) : this.unproj(x, y, this.MAIN);
           pin = {lat, lng};
           SFX.tap(); buzz(10);
-          const [px, py] = this.xy(lat, lng);
-          const g = $('#doko-pin');
-          if(g) g.innerHTML = `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="10" fill="#f2b33d" stroke="#fff" stroke-width="2.4"/><circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="3" fill="#e8503a"/>`;
+          drawPin();
           const msg = $('#doko-msg');
-          if(msg) msg.textContent = 'ピンは動かせる。決まったら確定!';
+          if(msg) msg.textContent = 'ピンは動かせる。＋で拡大して微調整もできる';
           const btn = $('#doko-fix');
           if(btn) btn.disabled = false;
         });
@@ -882,7 +948,7 @@ GAMES.dokodoko = {
           <div class="rank-list" style="margin-top:12px">
             ${sorted.map((d, r) => `<div class="row ${r === sorted.length - 1 ? 'loser' : ''}"><span>${r + 1}位 ${avatarOf(P[d.i])} ${esc(P[d.i])}</span><span>${d.km < 10 ? d.km.toFixed(1) : Math.round(d.km)} km</span></div>`).join('')}
           </div>
-          <div class="rules" style="margin-bottom:12px"><div class="rl"><span class="ri">${IC.bulb(16)}</span><span>「${esc(q[6])}」</span></div></div>
+          <div class="rules" style="margin-bottom:12px"><div class="rl"><span class="ri">${IC.bulb(16)}</span><span>「${esc(this.phraseOf(q))}」</span></div></div>
           <button class="big-btn" id="doko-next">${qi < QNUM - 1 ? '次の問題へ' : '最終結果へ'}</button>`);
         SFX.go(); buzz(30);
         $('#doko-next').onclick = () => {
