@@ -751,3 +751,166 @@ GAMES.panic = {
     intro();
   }
 };
+
+/* ---- 25. ここどこ？市町村 ---- */
+/*__DOKODOKO_DATA__*/
+GAMES.dokodoko = {
+  name:'ここどこ？市町村', desc:'市町村の名前から場所を指せ。正解に近い方が勝ち', icon:IC.pin(26), time:'約4分', np:'2〜4人', heat:2,
+  MAIN: {lng0: 128.9, lng1: 146.3, lat0: 30.6, lat1: 46.0, x: 6, y: 6, w: 348, h: 392},
+  OKI: {lng0: 122.7, lng1: 131.7, lat0: 24.0, lat1: 27.4, x: 240, y: 292, w: 112, h: 104},
+  proj(lat, lng, b){
+    return [b.x + (lng - b.lng0) / (b.lng1 - b.lng0) * b.w, b.y + (b.lat1 - lat) / (b.lat1 - b.lat0) * b.h];
+  },
+  unproj(x, y, b){
+    return [b.lat1 - (y - b.y) / b.h * (b.lat1 - b.lat0), b.lng0 + (x - b.x) / b.w * (b.lng1 - b.lng0)];
+  },
+  inOki(lat, lng){ return lat < 28.5 && lng < 132.5; },
+  xy(lat, lng){ return this.inOki(lat, lng) ? this.proj(lat, lng, this.OKI) : this.proj(lat, lng, this.MAIN); },
+  distKm(a, b){
+    const R = 6371, dLa = (b[0] - a[0]) * Math.PI / 180, dLo = (b[1] - a[1]) * Math.PI / 180;
+    const s = Math.sin(dLa / 2) ** 2 + Math.cos(a[0] * Math.PI / 180) * Math.cos(b[0] * Math.PI / 180) * Math.sin(dLo / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(s));
+  },
+  mapSVG(pins, answer){
+    let dots = '';
+    for(const d of DOKODOKO_DOTS){
+      const [x, y] = this.xy(d[0], d[1]);
+      dots += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.25" fill="#8a94b8" opacity=".75"/>`;
+    }
+    let s = `<rect x="0" y="0" width="360" height="404" fill="#1d2a44"/>${dots}`;
+    s += `<rect x="${this.OKI.x}" y="${this.OKI.y}" width="${this.OKI.w}" height="${this.OKI.h}" fill="rgba(20,28,48,.55)" stroke="#5a6b94" stroke-width="1.4"/><text x="${this.OKI.x + 4}" y="${this.OKI.y + 13}" font-size="9.5" fill="#c9d4f2" font-family="sans-serif">沖縄</text>`;
+    const pinCols = ['#f2b33d', '#4ecb71', '#f27ba9', '#5a8ff2'];
+    (pins || []).forEach((p, i) => {
+      const [x, y] = this.xy(p.lat, p.lng);
+      s += `<g><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9" fill="${pinCols[i % 4]}" stroke="#fff" stroke-width="2"/><text x="${x.toFixed(1)}" y="${(y + 3.5).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="bold" fill="#2a2233" font-family="sans-serif">${i + 1}</text></g>`;
+    });
+    if(answer){
+      const [x, y] = this.xy(answer[3], answer[4]);
+      s += `<g><path d="M${x} ${y - 16} l3.6 7.4 8.1 1.1 -5.9 5.7 1.4 8 -7.2-3.9 -7.2 3.9 1.4-8 -5.9-5.7 8.1-1.1z" fill="#e8503a" stroke="#fff" stroke-width="1.6"/></g>`;
+    }
+    return s;
+  },
+  start(){
+    const P = players();
+    const QNUM = 5;
+    let diff = 'shi';
+    const pools = {
+      shi: DOKODOKO_DATA.filter(d => d[5] === 'shi'),
+      machimura: DOKODOKO_DATA.filter(d => d[5] === 'machi' || d[5] === 'mura'),
+      all: DOKODOKO_DATA
+    };
+    const intro = () => {
+      frame(this.name, `
+        <div class="rules">
+          <div class="rl"><span class="ri">${IC.pin(16)}</span><span>市町村の名前が出たら、地図をタップして<b>場所を指せ</b>。正解に近い方が勝ち。</span></div>
+          <div class="rl"><span class="ri">${IC.users(16)}</span><span>全員が順番にピンを置く（他の人のピンは隠れる）。${QNUM}問の合計距離が一番遠い人が負け。</span></div>
+          <div class="rl"><span class="ri">${IC.eye(16)}</span><span>結果発表で正解の都道府県・読み・キャッチフレーズも出る。</span></div>
+        </div>
+        <div style="font-weight:900;margin-bottom:6px">難易度</div>
+        <div style="display:flex;gap:8px;margin-bottom:16px">
+          <button class="count-btn ${diff==='shi'?'on':''}" data-d="shi">市のみ</button>
+          <button class="count-btn ${diff==='machimura'?'on':''}" data-d="machimura">町と村</button>
+          <button class="count-btn ${diff==='all'?'on':''}" data-d="all">全部</button>
+        </div>
+        <button class="big-btn" id="doko-go">第1問へ</button>
+        <div style="font-size:11px;color:var(--dim);margin-top:12px;text-align:center">データ出典: Code for FUKUI localgovjp（CC0）</div>`);
+      $$('.count-btn').forEach(b => b.onclick = () => { diff = b.dataset.d; SFX.tap(); intro(); });
+      $('#doko-go').onclick = () => {
+        SFX.tap();
+        const pool = pools[diff].slice();
+        const qs = [];
+        for(let i = 0; i < QNUM; i++){ const j = rand(pool.length); qs.push(pool.splice(j, 1)[0]); }
+        question(0, qs, P.map(() => 0));
+      };
+    };
+    const question = (qi, qs, totals) => {
+      const q = qs[qi];
+      const pins = [];
+      const turn = (pi) => {
+        frame(this.name, `
+          <div class="q-card" style="border-color:var(--gold)">
+            <div class="who" style="color:var(--gold)">第${qi + 1}問 / ${QNUM}問</div>
+            <div class="q" style="font-size:30px">「${esc(q[0])}」</div>
+            <div class="who">はどこ?</div>
+          </div>
+          ${turnBadge(P[pi], 'さんの番 — スマホを渡してね')}
+          <button class="big-btn" id="doko-turn">地図を開く</button>`);
+        $('#doko-turn').onclick = () => { SFX.tap(); place(pi); };
+      };
+      const place = (pi) => {
+        let pin = null;
+        frame(this.name, `
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+            <span style="font-weight:900">第${qi + 1}問「${esc(q[0])}」</span>
+            <span style="font-weight:900;color:var(--gold)">${esc(P[pi])} さん</span>
+          </div>
+          <div id="doko-msg" style="text-align:center;font-weight:900;margin-bottom:6px">地図をタップしてピンを置いて</div>
+          <svg id="doko-map" viewBox="0 0 360 404" style="width:100%;border-radius:16px;display:block">${this.mapSVG([], null)}<g id="doko-pin"></g></svg>
+          <button class="big-btn" id="doko-fix" style="margin-top:12px" disabled>ここで確定</button>`);
+        const svg = $('#doko-map');
+        svg.addEventListener('click', (ev) => {
+          const r = svg.getBoundingClientRect();
+          const x = (ev.clientX - r.left) / r.width * 360;
+          const y = (ev.clientY - r.top) / r.height * 404;
+          const inOkiBox = x >= this.OKI.x && x <= this.OKI.x + this.OKI.w && y >= this.OKI.y && y <= this.OKI.y + this.OKI.h;
+          const [lat, lng] = inOkiBox ? this.unproj(x, y, this.OKI) : this.unproj(x, y, this.MAIN);
+          pin = {lat, lng};
+          SFX.tap(); buzz(10);
+          const [px, py] = this.xy(lat, lng);
+          const g = $('#doko-pin');
+          if(g) g.innerHTML = `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="10" fill="#f2b33d" stroke="#fff" stroke-width="2.4"/><circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="3" fill="#e8503a"/>`;
+          const msg = $('#doko-msg');
+          if(msg) msg.textContent = 'ピンは動かせる。決まったら確定!';
+          const btn = $('#doko-fix');
+          if(btn) btn.disabled = false;
+        });
+        $('#doko-fix').onclick = () => {
+          if(!pin) return;
+          SFX.ok();
+          pins.push(pin);
+          if(pi < P.length - 1) turn(pi + 1);
+          else reveal();
+        };
+      };
+      const reveal = () => {
+        const ds = pins.map((p, i) => ({i, km: this.distKm([p.lat, p.lng], [q[3], q[4]])}));
+        ds.forEach(d => totals[d.i] += d.km);
+        const sorted = ds.slice().sort((a, b) => a.km - b.km);
+        frame(this.name, `
+          <div style="font-weight:900;text-align:center;margin-bottom:6px">正解は ${esc(q[1])}「${esc(q[0])}」（${esc(q[2])}）</div>
+          <svg viewBox="0 0 360 404" style="width:100%;border-radius:16px;display:block">${this.mapSVG(pins, q)}</svg>
+          <div class="rank-list" style="margin-top:12px">
+            ${sorted.map((d, r) => `<div class="row ${r === sorted.length - 1 ? 'loser' : ''}"><span>${r + 1}位 ${avatarOf(P[d.i])} ${esc(P[d.i])}</span><span>${d.km < 10 ? d.km.toFixed(1) : Math.round(d.km)} km</span></div>`).join('')}
+          </div>
+          <div class="rules" style="margin-bottom:12px"><div class="rl"><span class="ri">${IC.bulb(16)}</span><span>「${esc(q[6])}」</span></div></div>
+          <button class="big-btn" id="doko-next">${qi < QNUM - 1 ? '次の問題へ' : '最終結果へ'}</button>`);
+        SFX.go(); buzz(30);
+        $('#doko-next').onclick = () => {
+          SFX.tap();
+          if(qi < QNUM - 1) question(qi + 1, qs, totals);
+          else finish(totals);
+        };
+      };
+      turn(0);
+    };
+    const finish = (totals) => {
+      const res = P.map((name, i) => ({name, total: totals[i]})).sort((a, b) => a.total - b.total);
+      const worst = res[res.length - 1];
+      const best = res[0];
+      const medals = [IC.medal(18,1), IC.medal(18,2), IC.medal(18,3), IC.beer(18)];
+      frame(this.name, `<div class="rank-list" id="rk"></div>
+        <button class="big-btn" onclick="SFX.tap();openGame('dokodoko')">もう一回</button>
+        <button class="big-btn ghost" onclick="SFX.tap();goHome()">メニューへ</button>`);
+      res.slice().reverse().forEach((r, i) => {
+        later(() => {
+          SFX.tick();
+          const rank = res.indexOf(r);
+          $('#rk').insertAdjacentHTML('afterbegin',
+            `<div class="row ${r.name===worst.name?'loser':''}"><span><span class="medal">${medals[Math.min(rank,3)]}</span>${avatarOf(r.name)} ${esc(r.name)}</span><span>合計 ${Math.round(r.total)} km</span></div>`);
+        }, 350 * i);
+      });
+      later(() => announceResult({title:'ここどこ決着', body:`一番の地理博士は ${esc(best.name)} (合計${Math.round(best.total)}km)\n一番迷子は ${esc(worst.name)} (合計${Math.round(worst.total)}km)`, losers:[worst.name], stamp:'図', color:'#5a8ff2', celebrate:true, sub:'日本の地名、意外と知らない。'}), 350 * res.length + 600);
+    };
+    intro();
+  }
+};

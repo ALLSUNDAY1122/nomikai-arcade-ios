@@ -23,7 +23,7 @@ workflows:
         XCODE_SCHEME: "NomikaiArcade"
       xcode: latest
     scripts:
-      - name: Verify Build 20 core startup isolation contract
+      - name: Verify Build 14 core startup isolation contract
         script: |
           set -e
           cd "$CM_BUILD_DIR"
@@ -47,10 +47,10 @@ workflows:
             exit 1
           fi
           if grep -Eq 'Google-Mobile-Ads-SDK|GoogleUserMessagingPlatform' Podfile; then
-            echo 'FAIL: ad/consent CocoaPods remain in Build 20 isolation Podfile'
+            echo 'FAIL: ad/consent CocoaPods remain in Build 14 isolation Podfile'
             exit 1
           fi
-          echo 'PASS: Build 20 launches only SwiftUI + local WKWebView core.'
+          echo 'PASS: Build 14 launches only SwiftUI + local WKWebView core.'
       - name: Verify version and build settings
         script: |
           set -e
@@ -58,7 +58,7 @@ workflows:
           python3 - <<'PY'
           from pathlib import Path
           text = Path('NomikaiArcade.xcodeproj/project.pbxproj').read_text(encoding='utf-8')
-          for key in ('CURRENT_PROJECT_VERSION = 20;', 'MARKETING_VERSION = 1.0.2;',
+          for key in ('CURRENT_PROJECT_VERSION = 14;', 'MARKETING_VERSION = 1.0.1;',
                       'INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;'):
               if text.count(key) != 2:
                   raise SystemExit(f'Expected Debug and Release to contain {key}')
@@ -73,18 +73,6 @@ workflows:
         script: |
           xcode-project use-profiles \
             --project "$CM_BUILD_DIR/$XCODE_PROJECT"
-      - name: Inject 常連さんを探せ, 間違い探し and お好み焼き名人 and 飲み物ダーツ and おつまみパニック games
-        script: |
-          set -e
-          cd "$CM_BUILD_DIR"
-          python3 scripts/patch-games.py
-          grep -q 'GAMES.joren' nomikai-arcade.html
-          grep -q 'GAMES.machigai' nomikai-arcade.html
-          grep -q 'GAMES.okonomiyaki' nomikai-arcade.html
-          grep -q 'GAMES.darts' nomikai-arcade.html
-          grep -q 'GAMES.panic' nomikai-arcade.html
-          grep -q '24のミニゲーム' nomikai-arcade.html
-          grep -q 'c30-bar' nomikai-arcade.html
       - name: Build signed IPA
         script: |
           xcode-project build-ipa \
@@ -116,8 +104,8 @@ workflows:
             exit 1
           fi
           PLIST="$APP/Info.plist"
-          /usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$PLIST" | grep -Fxq '20'
-          /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$PLIST" | grep -Fxq '1.0.2'
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$PLIST" | grep -Fxq '14'
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$PLIST" | grep -Fxq '1.0.1'
           /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$PLIST" | grep -Fxq "$BUNDLE_ID"
           cmp nomikai-arcade.html "$HTML"
           for font in RocknRollOne-Regular.ttf ZenMaruGothic-Medium.ttf ZenMaruGothic-Bold.ttf ZenMaruGothic-Black.ttf; do
@@ -125,14 +113,14 @@ workflows:
           done
           /usr/libexec/PlistBuddy -c 'Print :ITSAppUsesNonExemptEncryption' "$PLIST" | grep -q 'false'
           if /usr/libexec/PlistBuddy -c 'Print :GADApplicationIdentifier' "$PLIST" >/dev/null 2>&1; then
-            echo 'FAIL: GADApplicationIdentifier exists in Build 20 isolation IPA'
+            echo 'FAIL: GADApplicationIdentifier exists in Build 14 isolation IPA'
             exit 1
           fi
           if find "$APP" -maxdepth 2 \( -name 'GoogleMobileAdsResources.bundle' -o -name 'UserMessagingPlatformResources.bundle' \) | grep -q .; then
-            echo 'FAIL: Google ad/UMP resource bundle exists in Build 20 isolation IPA'
+            echo 'FAIL: Google ad/UMP resource bundle exists in Build 14 isolation IPA'
             exit 1
           fi
-          echo 'PASS: signed Build 20 is core-only and contains the real 24-game HTML.'
+          echo 'PASS: signed Build 14 is core-only and contains the real 19-game HTML.'
     artifacts:
       - build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log

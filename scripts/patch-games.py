@@ -17,7 +17,7 @@ html_path = root / "nomikai-arcade.html"
 game_path = root / "extra-games.js"
 
 s = html_path.read_text(encoding="utf-8")
-if "GAMES.joren" in s and "GAMES.machigai" in s and "GAMES.okonomiyaki" in s and "GAMES.darts" in s and "GAMES.panic" in s:
+if "GAMES.joren" in s and "GAMES.machigai" in s and "GAMES.okonomiyaki" in s and "GAMES.darts" in s and "GAMES.panic" in s and "GAMES.dokodoko" in s:
     print("patch-games: game already present, skipping")
     sys.exit(0)
 
@@ -51,15 +51,19 @@ panic_icon = (
     "<path d=\"M4 19c1.6-2.4 4-3.6 6.6-3.4-1 2.2-3 3.6-5.4 3.8z\" fill=\"#4ecb71\"/>"
     "<path d=\"M17 15.5l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1z\" fill=\"#f2b33d\"/>'),\n"
 )
+pin_icon = (
+    "  pin:(s=22)=>_w(s,'<path d=\"M12 21s-6.5-5.6-6.5-11A6.5 6.5 0 0 1 12 3.5 6.5 6.5 0 0 1 18.5 10C18.5 15.4 12 21 12 21z\" fill=\"#e8503a\"/>"
+    "<circle cx=\"12\" cy=\"10\" r=\"2.6\" fill=\"#f7f1e3\"/>'),\n"
+)
 search_icon = (
     "  search:(s=22)=>_w(s,'<circle cx=\"10.5\" cy=\"10.5\" r=\"6.5\" fill=\"none\" stroke=\"#f2b33d\" stroke-width=\"2\"/>"
     "<path d=\"M15.5 15.5 21 21\" stroke=\"#f2b33d\" stroke-width=\"2.4\" stroke-linecap=\"round\"/>"
     "<circle cx=\"10.5\" cy=\"9\" r=\"2.2\" fill=\"#e8503a\"/>"
     "<path d=\"M6.8 15c.8-2 2-3 3.7-3s2.9 1 3.7 3\" fill=\"none\" stroke=\"#e8503a\" stroke-width=\"1.6\" stroke-linecap=\"round\"/>'),\n"
 )
-rep("  eyeoff:(s=22)=>", search_icon + diff_icon + oko_icon + darts_icon + panic_icon + "  eyeoff:(s=22)=>")
-rep("'count30']", "'count30','joren','machigai','okonomiyaki','darts','panic']")
-rep("スマホ1台で遊ぶ 19のミニゲーム", "スマホ1台で遊ぶ 24のミニゲーム")
+rep("  eyeoff:(s=22)=>", search_icon + diff_icon + oko_icon + darts_icon + panic_icon + pin_icon + "  eyeoff:(s=22)=>")
+rep("'count30']", "'count30','joren','machigai','okonomiyaki','darts','panic','dokodoko']")
+rep("スマホ1台で遊ぶ 19のミニゲーム", "スマホ1台で遊ぶ 25のミニゲーム")
 marker = "/* =============== 起動 =============== */"
 rep(marker, game_path.read_text(encoding="utf-8") + "\n" + marker)
 
@@ -109,6 +113,17 @@ rep("""          sayNums(k);
         startTimer();
       };""")
 
-assert "GAMES.joren" in s and "GAMES.machigai" in s and "GAMES.okonomiyaki" in s and "GAMES.darts" in s and "GAMES.panic" in s and "24のミニゲーム" in s
+
+# --- ここどこ？市町村: データ埋め込み ---
+import glob, json as _json, gzip as _gzip, base64 as _b64
+_b64s = "".join(Path(_f).read_text(encoding="utf-8").strip() for _f in sorted(glob.glob(str(root / "dokodoko-data-b64-*.txt"))))
+_rows = _json.loads(_gzip.decompress(_b64.b64decode(_b64s)).decode("utf-8"))
+if len(_rows) != 1916:
+    raise SystemExit(f"patch-games: dokodoko data rows {len(_rows)} != 1916")
+_dots = [[r[3], r[4]] for r in _rows]
+_data_js = "const DOKODOKO_DATA = " + _json.dumps(_rows, ensure_ascii=False, separators=(",", ":")) + ";\nconst DOKODOKO_DOTS = " + _json.dumps(_dots, separators=(",", ":")) + ";"
+rep("/*__DOKODOKO_DATA__*/", _data_js)
+
+assert "GAMES.joren" in s and "GAMES.machigai" in s and "GAMES.okonomiyaki" in s and "GAMES.darts" in s and "GAMES.panic" in s and "GAMES.dokodoko" in s and "25のミニゲーム" in s
 html_path.write_text(s, encoding="utf-8")
 print("patch-games: applied")
