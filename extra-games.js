@@ -474,3 +474,147 @@ GAMES.okonomiyaki = {
     intro();
   }
 };
+
+/* ---- 23. 飲み物ダーツ ---- */
+GAMES.darts = {
+  name:'飲み物ダーツ', desc:'的は毎回ランダム生成。当たった区画の飲み物と杯数が決まる', icon:IC.darts(26), time:'約2分', np:'2〜4人', heat:2,
+  DEFAULT_DRINKS: ['ビール','ハイボール','レモンサワー','日本酒','焼酎水割り','ワイン','ウーロン茶','ジンジャーエール','コーラ','オレンジジュース','炭酸水','ノンアルビール'],
+  AMOUNTS: ['一口','半分','1杯','1杯','2杯'],
+  loadDrinks(){
+    try{
+      const v = JSON.parse(localStorage.getItem('nomikai-darts-drinks') || 'null');
+      if(Array.isArray(v) && v.length >= 4) return v;
+    }catch(e){}
+    return this.DEFAULT_DRINKS.slice();
+  },
+  saveDrinks(list){
+    try{ localStorage.setItem('nomikai-darts-drinks', JSON.stringify(list)); }catch(e){}
+  },
+  boardSVG(assign){
+    const cx = 180, cy = 170, R = 132;
+    const cols = ['#2e2848','#f7f1e3'];
+    let s = `<circle cx="${cx}" cy="${cy}" r="${R + 16}" fill="#241a33"/><circle cx="${cx}" cy="${cy}" r="${R + 16}" fill="none" stroke="#55506b" stroke-width="2"/>`;
+    for(let i = 0; i < 8; i++){
+      const a0 = (i * 45 - 90) * Math.PI / 180, a1 = ((i + 1) * 45 - 90) * Math.PI / 180;
+      const x0 = cx + R * Math.cos(a0), y0 = cy + R * Math.sin(a0);
+      const x1 = cx + R * Math.cos(a1), y1 = cy + R * Math.sin(a1);
+      s += `<path d="M${cx} ${cy} L${x0.toFixed(1)} ${y0.toFixed(1)} A${R} ${R} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)} Z" fill="${cols[i % 2]}"/>`;
+    }
+    s += `<circle cx="${cx}" cy="${cy}" r="${R * 0.62}" fill="none" stroke="#f2b33d" stroke-width="10" opacity=".55"/>`;
+    s += `<circle cx="${cx}" cy="${cy}" r="24" fill="#e8503a"/><circle cx="${cx}" cy="${cy}" r="11" fill="#f2b33d"/>`;
+    assign.forEach((a, i) => {
+      const mid = ((i + 0.5) * 45 - 90) * Math.PI / 180;
+      const lx = cx + R * 0.8 * Math.cos(mid), ly = cy + R * 0.8 * Math.sin(mid);
+      const dark = i % 2 === 1;
+      s += `<text x="${lx.toFixed(1)}" y="${(ly - 2).toFixed(1)}" text-anchor="middle" font-size="12.5" font-weight="bold" fill="${dark ? '#2a2233' : '#f7f1e3'}" font-family="sans-serif">${esc(a.drink)}</text>`;
+      s += `<text x="${lx.toFixed(1)}" y="${(ly + 13).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="bold" fill="#e8503a" font-family="sans-serif">${esc(a.amount)}</text>`;
+    });
+    s += `<text x="${cx}" y="${cy + 4}" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#2a2233" font-family="sans-serif">好きなもの</text>`;
+    return s;
+  },
+  start(){
+    const P = players();
+    let drinks = this.loadDrinks();
+    let idx = 0; const results = [];
+    const intro = () => {
+      frame(this.name, `
+        <div class="rules">
+          <div class="rl"><span class="ri">${IC.darts(16)}</span><span>的の飲み物と杯数は<b>投げる前にランダム生成</b>。狙いが動くので、いい場所でタップ!</span></div>
+          <div class="rl"><span class="ri">${IC.target(16)}</span><span>真ん中は<b>好きなもの1杯</b>。杯数は一口〜2杯の軽い範囲です。</span></div>
+        </div>
+        <div style="font-weight:900;margin-bottom:6px">飲み物の候補（タップで削除）</div>
+        <div id="darts-chips" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px"></div>
+        <div style="display:flex;gap:8px;margin-bottom:16px">
+          <input id="darts-new" class="name-input" placeholder="飲み物を追加" maxlength="12">
+          <button class="back" id="darts-add">追加</button>
+        </div>
+        ${turnBadge(P[idx], 'さんの番')}
+        <button class="big-btn" id="darts-go">的を作る</button>`);
+      const chips = () => {
+        const el = $('#darts-chips');
+        if(!el) return;
+        el.innerHTML = drinks.map((d, i) => `<button class="tag" style="font-size:12px;padding:7px 10px" data-i="${i}">${esc(d)} ×</button>`).join('');
+        el.querySelectorAll('button').forEach(b => b.onclick = () => {
+          if(drinks.length <= 4){ SFX.buzzr(); return; }
+          drinks.splice(Number(b.dataset.i), 1); this.saveDrinks(drinks); SFX.tap(); chips();
+        });
+      };
+      chips();
+      const addBtn = $('#darts-add');
+      if(addBtn) addBtn.onclick = () => {
+        const inp = $('#darts-new');
+        const v = inp ? inp.value.trim() : '';
+        if(!v) return;
+        if(!drinks.includes(v)) drinks.push(v);
+        this.saveDrinks(drinks); SFX.ok(); chips();
+        if(inp) inp.value = '';
+      };
+      $('#darts-go').onclick = () => { SFX.tap(); throwDart(); };
+    };
+    const throwDart = () => {
+      const pool = drinks.slice();
+      for(let i = pool.length - 1; i > 0; i--){ const j = rand(i + 1); const t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
+      const assign = Array.from({length: 8}, (_, i) => ({drink: pool[i % pool.length], amount: pick(this.AMOUNTS)}));
+      frame(this.name, `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <span style="font-weight:900">${esc(P[idx])} さんのダーツ</span>
+          <span style="font-weight:900;color:var(--gold)">${idx + 1} / ${P.length}人</span>
+        </div>
+        <div id="darts-msg" style="text-align:center;font-weight:900;margin-bottom:6px">狙いが合ったらタップ!</div>
+        <svg id="darts-board" viewBox="0 0 360 340" style="width:100%;border-radius:16px;display:block;background:linear-gradient(180deg,#241a33,#171126)">
+          ${this.boardSVG(assign)}
+          <g id="darts-aim"><circle cx="180" cy="170" r="13" fill="none" stroke="#4ecb71" stroke-width="2.5"/><circle cx="180" cy="170" r="2.4" fill="#4ecb71"/><path d="M180 150v10M180 180v10M160 170h10M190 170h10" stroke="#4ecb71" stroke-width="2.5"/></g>
+          <g id="darts-stuck"></g>
+        </svg>
+        <button class="big-btn" id="darts-throw" style="margin-top:12px">投げる!</button>`);
+      const cx = 180, cy = 170, R = 132;
+      const t0 = performance.now();
+      let done = false, ax = cx, ay = cy;
+      const iv = setInterval(() => {
+        if(done || !$('#darts-aim')){ clearInterval(iv); return; }
+        const t = (performance.now() - t0) / 1000;
+        ax = cx + Math.sin(t * 2.1) * R * 0.82;
+        ay = cy + Math.sin(t * 3.3 + 1.2) * R * 0.82;
+        const aim = $('#darts-aim');
+        if(aim) aim.setAttribute('transform', `translate(${(ax - cx).toFixed(1)},${(ay - cy).toFixed(1)})`);
+      }, 40);
+      const resolve = () => {
+        if(done) return; done = true; clearInterval(iv);
+        const dx = ax - cx, dy = ay - cy;
+        const dist = Math.hypot(dx, dy);
+        let res;
+        if(dist <= 24) res = {drink: '好きなもの', amount: '1杯', bull: true};
+        else if(dist > R) res = {drink: '的の外…ウーロン茶', amount: '一口', miss: true};
+        else {
+          let ang = Math.atan2(dy, dx) * 180 / Math.PI + 90;
+          if(ang < 0) ang += 360;
+          const seg = Math.floor(ang / 45) % 8;
+          res = assign[seg];
+          if(dist <= R * 0.62 + 5 && dist >= R * 0.62 - 5 && res.amount === '2杯') res = {drink: res.drink, amount: '1杯'};
+        }
+        SFX.ok(); buzz(30);
+        const stuck = $('#darts-stuck');
+        if(stuck) stuck.innerHTML = `<g transform="translate(${ax.toFixed(1)},${ay.toFixed(1)}) rotate(-24)"><path d="M0 0 L16 -16" stroke="#f7f1e3" stroke-width="2.6" stroke-linecap="round"/><path d="M16 -16 l7 -3 -3 7z" fill="#e8503a"/><path d="M13 -19 l7 -3 -3 7z" fill="#f2b33d"/></g><circle cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="4" fill="#e8503a"/>`;
+        const aim = $('#darts-aim');
+        if(aim) aim.style.display = 'none';
+        const msg = $('#darts-msg');
+        if(msg) msg.textContent = res.bull ? 'ど真ん中! 好きなもの1杯' : `${res.drink} ${res.amount}!`;
+        results.push({name: P[idx], drink: res.drink, amount: res.amount});
+        const btn = $('#darts-throw');
+        if(btn){ btn.textContent = idx < P.length - 1 ? '次の人へ' : '結果発表'; btn.onclick = () => { SFX.tap(); idx++; idx < P.length ? intro() : finish(); }; }
+      };
+      const btn = $('#darts-throw');
+      if(btn) btn.onclick = resolve;
+      const board = $('#darts-board');
+      if(board) board.addEventListener('click', resolve);
+    };
+    const finish = () => {
+      const lines = results.map(r => `${esc(r.name)}:${esc(r.drink)} ${esc(r.amount)}`).join('\n');
+      frame(this.name, `<div class="rank-list">${results.map(r => `<div class="row"><span>${avatarOf(r.name)} ${esc(r.name)}</span><span>${esc(r.drink)} ${esc(r.amount)}</span></div>`).join('')}</div>
+        <button class="big-btn" onclick="SFX.tap();openGame('darts')">もう一回</button>
+        <button class="big-btn ghost" onclick="SFX.tap();goHome()">メニューへ</button>`);
+      later(() => announceResult({title:'今夜の一杯', body: lines, stamp:'的', color:'#e8503a', celebrate:true, sub:'無理せず、自分のペースで乾杯!'}), 700);
+    };
+    intro();
+  }
+};

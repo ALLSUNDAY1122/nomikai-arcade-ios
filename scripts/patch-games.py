@@ -17,7 +17,7 @@ html_path = root / "nomikai-arcade.html"
 game_path = root / "extra-games.js"
 
 s = html_path.read_text(encoding="utf-8")
-if "GAMES.joren" in s and "GAMES.machigai" in s and "GAMES.okonomiyaki" in s:
+if "GAMES.joren" in s and "GAMES.machigai" in s and "GAMES.okonomiyaki" in s and "GAMES.darts" in s:
     print("patch-games: game already present, skipping")
     sys.exit(0)
 
@@ -39,18 +39,25 @@ oko_icon = (
     "<path d=\"M4.5 10.5l2.5 1.8 2.5-1.8 2.5 1.8 2.5-1.8 2.5 1.8 2.5-1.8\" fill=\"none\" stroke=\"#f7f1e3\" stroke-width=\"1.6\" stroke-linecap=\"round\"/>"
     "<g fill=\"#4a7a3a\"><circle cx=\"8\" cy=\"13\" r=\"1\"/><circle cx=\"14\" cy=\"14\" r=\"1\"/><circle cx=\"17\" cy=\"11\" r=\"1\"/></g>'),\n"
 )
+darts_icon = (
+    "  darts:(s=22)=>_w(s,'<circle cx=\"9\" cy=\"13\" r=\"7\" fill=\"none\" stroke=\"#f2b33d\" stroke-width=\"1.8\"/>"
+    "<circle cx=\"9\" cy=\"13\" r=\"3.6\" fill=\"none\" stroke=\"#e8503a\" stroke-width=\"1.6\"/>"
+    "<circle cx=\"9\" cy=\"13\" r=\"1.4\" fill=\"#e8503a\"/>"
+    "<path d=\"M9 13 19 3\" stroke=\"#f7f1e3\" stroke-width=\"2\" stroke-linecap=\"round\"/>"
+    "<path d=\"M19 3l2.5-.5L21 5zM17.5 4.5l2.5-.5-.5 2.5z\" fill=\"#4ecb71\"/>'),\n"
+)
 search_icon = (
     "  search:(s=22)=>_w(s,'<circle cx=\"10.5\" cy=\"10.5\" r=\"6.5\" fill=\"none\" stroke=\"#f2b33d\" stroke-width=\"2\"/>"
     "<path d=\"M15.5 15.5 21 21\" stroke=\"#f2b33d\" stroke-width=\"2.4\" stroke-linecap=\"round\"/>"
     "<circle cx=\"10.5\" cy=\"9\" r=\"2.2\" fill=\"#e8503a\"/>"
     "<path d=\"M6.8 15c.8-2 2-3 3.7-3s2.9 1 3.7 3\" fill=\"none\" stroke=\"#e8503a\" stroke-width=\"1.6\" stroke-linecap=\"round\"/>'),\n"
 )
-rep("  eyeoff:(s=22)=>", search_icon + diff_icon + oko_icon + "  eyeoff:(s=22)=>")
-rep("'count30']", "'count30','joren','machigai','okonomiyaki']")
-rep("スマホ1台で遊ぶ 19のミニゲーム", "スマホ1台で遊ぶ 22のミニゲーム")
+rep("  eyeoff:(s=22)=>", search_icon + diff_icon + oko_icon + darts_icon + "  eyeoff:(s=22)=>")
+rep("'count30']", "'count30','joren','machigai','okonomiyaki','darts']")
+rep("スマホ1台で遊ぶ 19のミニゲーム", "スマホ1台で遊ぶ 23のミニゲーム")
 marker = "/* =============== 起動 =============== */"
 rep(marker, game_path.read_text(encoding="utf-8") + "\n" + marker)
 
-assert "GAMES.joren" in s and "GAMES.machigai" in s and "GAMES.okonomiyaki" in s and "22のミニゲーム" in s
+assert "GAMES.joren" in s and "GAMES.machigai" in s and "GAMES.okonomiyaki" in s and "GAMES.darts" in s and "23のミニゲーム" in s
 html_path.write_text(s, encoding="utf-8")
 print("patch-games: applied")
