@@ -23,7 +23,7 @@ workflows:
         XCODE_SCHEME: "NomikaiArcade"
       xcode: latest
     scripts:
-      - name: Verify Build 15 core startup isolation contract
+      - name: Verify Build 16 core startup isolation contract
         script: |
           set -e
           cd "$CM_BUILD_DIR"
@@ -47,10 +47,10 @@ workflows:
             exit 1
           fi
           if grep -Eq 'Google-Mobile-Ads-SDK|GoogleUserMessagingPlatform' Podfile; then
-            echo 'FAIL: ad/consent CocoaPods remain in Build 15 isolation Podfile'
+            echo 'FAIL: ad/consent CocoaPods remain in Build 16 isolation Podfile'
             exit 1
           fi
-          echo 'PASS: Build 15 launches only SwiftUI + local WKWebView core.'
+          echo 'PASS: Build 16 launches only SwiftUI + local WKWebView core.'
       - name: Verify version and build settings
         script: |
           set -e
@@ -58,7 +58,7 @@ workflows:
           python3 - <<'PY'
           from pathlib import Path
           text = Path('NomikaiArcade.xcodeproj/project.pbxproj').read_text(encoding='utf-8')
-          for key in ('CURRENT_PROJECT_VERSION = 15;', 'MARKETING_VERSION = 1.0.2;',
+          for key in ('CURRENT_PROJECT_VERSION = 16;', 'MARKETING_VERSION = 1.0.2;',
                       'INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;'):
               if text.count(key) != 2:
                   raise SystemExit(f'Expected Debug and Release to contain {key}')
@@ -73,13 +73,14 @@ workflows:
         script: |
           xcode-project use-profiles \
             --project "$CM_BUILD_DIR/$XCODE_PROJECT"
-      - name: Inject 常連さんを探せ game
+      - name: Inject 常連さんを探せ and 間違い探し games
         script: |
           set -e
           cd "$CM_BUILD_DIR"
-          python3 scripts/patch-joren.py
+          python3 scripts/patch-games.py
           grep -q 'GAMES.joren' nomikai-arcade.html
-          grep -q '20のミニゲーム' nomikai-arcade.html
+          grep -q 'GAMES.machigai' nomikai-arcade.html
+          grep -q '21のミニゲーム' nomikai-arcade.html
       - name: Build signed IPA
         script: |
           xcode-project build-ipa \

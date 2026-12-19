@@ -1,0 +1,50 @@
+#!/usr/bin/env python3
+"""Build-time patch: inject the 常連さんを探せ game into nomikai-arcade.html.
+
+The game source lives in joren-game.js at the repo root. This script applies
+four small edits to the bundled HTML before the IPA build:
+  1. add IC.search icon
+  2. register 'joren' in friendGames
+  3. update subtitle 19 -> 20 games
+  4. insert GAMES.joren definition before the startup marker
+Idempotent: exits without changes if the game is already present.
+"""
+from pathlib import Path
+import sys
+
+root = Path(__file__).resolve().parent.parent
+html_path = root / "nomikai-arcade.html"
+game_path = root / "extra-games.js"
+
+s = html_path.read_text(encoding="utf-8")
+if "GAMES.joren" in s and "GAMES.machigai" in s:
+    print("patch-games: game already present, skipping")
+    sys.exit(0)
+
+def rep(old, new):
+    global s
+    if old not in s:
+        raise SystemExit(f"patch-games: anchor not found: {old[:60]}")
+    s = s.replace(old, new, 1)
+
+diff_icon = (
+    "  diff:(s=22)=>_w(s,'<rect x=\"2.5\" y=\"4\" width=\"8\" height=\"14\" rx=\"2\" fill=\"#2e2848\" stroke=\"#f2b33d\" stroke-width=\"1.5\"/>"
+    "<rect x=\"12.5\" y=\"4\" width=\"8\" height=\"14\" rx=\"2\" fill=\"#2e2848\" stroke=\"#f2b33d\" stroke-width=\"1.5\"/>"
+    "<circle cx=\"6.5\" cy=\"9\" r=\"1.8\" fill=\"#e8503a\"/><circle cx=\"16.5\" cy=\"13\" r=\"1.8\" fill=\"#e8503a\"/>"
+    "<path d=\"M4.5 15h4M14.5 7h4\" stroke=\"#f7f1e3\" stroke-width=\"1.5\" stroke-linecap=\"round\"/>'),\n"
+)
+search_icon = (
+    "  search:(s=22)=>_w(s,'<circle cx=\"10.5\" cy=\"10.5\" r=\"6.5\" fill=\"none\" stroke=\"#f2b33d\" stroke-width=\"2\"/>"
+    "<path d=\"M15.5 15.5 21 21\" stroke=\"#f2b33d\" stroke-width=\"2.4\" stroke-linecap=\"round\"/>"
+    "<circle cx=\"10.5\" cy=\"9\" r=\"2.2\" fill=\"#e8503a\"/>"
+    "<path d=\"M6.8 15c.8-2 2-3 3.7-3s2.9 1 3.7 3\" fill=\"none\" stroke=\"#e8503a\" stroke-width=\"1.6\" stroke-linecap=\"round\"/>'),\n"
+)
+rep("  eyeoff:(s=22)=>", search_icon + diff_icon + "  eyeoff:(s=22)=>")
+rep("'count30']", "'count30','joren','machigai']")
+rep("スマホ1台で遊ぶ 19のミニゲーム", "スマホ1台で遊ぶ 21のミニゲーム")
+marker = "/* =============== 起動 =============== */"
+rep(marker, game_path.read_text(encoding="utf-8") + "\n" + marker)
+
+assert "GAMES.joren" in s and "GAMES.machigai" in s and "21のミニゲーム" in s
+html_path.write_text(s, encoding="utf-8")
+print("patch-games: applied")
