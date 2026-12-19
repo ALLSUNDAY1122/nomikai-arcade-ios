@@ -23,7 +23,7 @@ workflows:
         XCODE_SCHEME: "NomikaiArcade"
       xcode: latest
     scripts:
-      - name: Verify Build 18 core startup isolation contract
+      - name: Verify Build 19 core startup isolation contract
         script: |
           set -e
           cd "$CM_BUILD_DIR"
@@ -47,10 +47,10 @@ workflows:
             exit 1
           fi
           if grep -Eq 'Google-Mobile-Ads-SDK|GoogleUserMessagingPlatform' Podfile; then
-            echo 'FAIL: ad/consent CocoaPods remain in Build 18 isolation Podfile'
+            echo 'FAIL: ad/consent CocoaPods remain in Build 19 isolation Podfile'
             exit 1
           fi
-          echo 'PASS: Build 18 launches only SwiftUI + local WKWebView core.'
+          echo 'PASS: Build 19 launches only SwiftUI + local WKWebView core.'
       - name: Verify version and build settings
         script: |
           set -e
@@ -58,7 +58,7 @@ workflows:
           python3 - <<'PY'
           from pathlib import Path
           text = Path('NomikaiArcade.xcodeproj/project.pbxproj').read_text(encoding='utf-8')
-          for key in ('CURRENT_PROJECT_VERSION = 18;', 'MARKETING_VERSION = 1.0.2;',
+          for key in ('CURRENT_PROJECT_VERSION = 19;', 'MARKETING_VERSION = 1.0.2;',
                       'INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;'):
               if text.count(key) != 2:
                   raise SystemExit(f'Expected Debug and Release to contain {key}')
@@ -83,6 +83,7 @@ workflows:
           grep -q 'GAMES.okonomiyaki' nomikai-arcade.html
           grep -q 'GAMES.darts' nomikai-arcade.html
           grep -q '23のミニゲーム' nomikai-arcade.html
+          grep -q 'c30-bar' nomikai-arcade.html
       - name: Build signed IPA
         script: |
           xcode-project build-ipa \

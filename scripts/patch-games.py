@@ -58,6 +58,52 @@ rep("スマホ1台で遊ぶ 19のミニゲーム", "スマホ1台で遊ぶ 23の
 marker = "/* =============== 起動 =============== */"
 rep(marker, game_path.read_text(encoding="utf-8") + "\n" + marker)
 
+
+# --- カウント30: 5秒タップ制限 ---
+rep("desc:'交代で数え上げ「30」を言ったら負け。1回で言えるのは3つまで'",
+    "desc:'交代で数え上げ「30」を言ったら負け。選択は5秒以内、1回で3つまで'")
+rep('<span><b>「30」を言った人が負け</b>でチャレンジポイント1点。29で回されたら…終わりだ。</span></div>',
+    '<span><b>「30」を言った人が負け</b>でチャレンジポイント1点。29で回されたら…終わりだ。</span></div>\n        <div class="rl"><span class="ri">${IC.clock(16)}</span><span>自分の番になったら<b>5秒以内</b>にタップ。間に合わなければ<b>時間切れで負け</b>。</span></div>')
+rep("let cur = 0, turn = startIdx, lock = false;",
+    """let cur = 0, turn = startIdx, lock = false;
+      let timerId = null;
+      const stopTimer = () => { if(timerId){ clearInterval(timerId); timerId = null; } };
+      const timeout = () => {
+        if(lock) return; lock = true; stopTimer();
+        SFX.boom(); shake(); flash('rgba(232,80,58,.6)');
+        later(() => announceResult({body:`${esc(P[turn])} は5秒以内に選べなかった!\\n時間切れで負け…`, losers:[P[turn]], stamp:'刻'}), 800);
+      };
+      const startTimer = () => {
+        stopTimer();
+        const t0 = performance.now();
+        let lastSec = 5;
+        timerId = setInterval(() => {
+          const el = document.getElementById('c30-bar');
+          const tx = document.getElementById('c30-sec');
+          if(!el || !tx){ stopTimer(); return; }
+          const remain = 5000 - (performance.now() - t0);
+          if(remain <= 0){ timeout(); return; }
+          el.style.width = (remain / 50) + '%';
+          el.style.background = remain < 2000 ? '#e8503a' : remain < 3500 ? '#f2b33d' : '#4ecb71';
+          const sec = Math.ceil(remain / 1000);
+          tx.textContent = sec;
+          if(sec !== lastSec){ lastSec = sec; if(sec <= 3){ SFX.tick(); buzz(10); } }
+        }, 50);
+      };""")
+rep('<div id="opts">${opts}</div>',
+    '<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><div style="flex:1;height:12px;border-radius:999px;background:var(--card2);overflow:hidden"><div id="c30-bar" style="height:100%;width:100%;background:#4ecb71;border-radius:999px"></div></div><span style="font-weight:900;font-size:18px"><span id="c30-sec">5</span>秒</span></div>\n          <div id="opts">${opts}</div>')
+rep("""          if(lock) return; lock = true;
+          const k = +b.dataset.k;""",
+    """          if(lock) return; lock = true; stopTimer();
+          const k = +b.dataset.k;""")
+rep("""          sayNums(k);
+        });
+      };""",
+    """          sayNums(k);
+        });
+        startTimer();
+      };""")
+
 assert "GAMES.joren" in s and "GAMES.machigai" in s and "GAMES.okonomiyaki" in s and "GAMES.darts" in s and "23のミニゲーム" in s
 html_path.write_text(s, encoding="utf-8")
 print("patch-games: applied")
