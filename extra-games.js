@@ -618,3 +618,136 @@ GAMES.darts = {
     intro();
   }
 };
+
+/* ---- 24. おつまみパニック ---- */
+GAMES.panic = {
+  name:'おつまみパニック', desc:'飛び出すおつまみを叩け。唐辛子を叩くと減点', icon:IC.panic(26), time:'約2分', np:'2〜4人', heat:3,
+  itemSVG(kind){
+    if(kind === 'edamame') return `<g><path d="M-16 6c6-12 20-16 32-10-2 10-12 17-24 16-5 0-8-2-8-6z" fill="#4ecb71"/><g fill="#2e7d46"><circle cx="-6" cy="2" r="3.4"/><circle cx="3" cy="0" r="3.4"/><circle cx="11" cy="2" r="3.2"/></g></g>`;
+    if(kind === 'karaage') return `<g><path d="M-14 8c-4-8 2-16 10-17 6-4 16 0 17 8 3 7-3 14-11 14-7 2-14 0-16-5z" fill="#c97e35"/><g fill="#8a4f1e"><circle cx="-5" cy="-2" r="2.4"/><circle cx="5" cy="2" r="2.8"/><circle cx="1" cy="-7" r="2"/></g><path d="M-10-8c3-3 8-4 12-2" stroke="#e8b06a" stroke-width="2.4" fill="none" stroke-linecap="round"/></g>`;
+    if(kind === 'sashimi') return `<g><g transform="rotate(-14)"><rect x="-15" y="-6" width="30" height="11" rx="5" fill="#f28ba8"/><path d="M-10-6v11M-2-6v11M6-6v11" stroke="#f7f1e3" stroke-width="2"/></g><g transform="rotate(10) translate(2,7)"><rect x="-15" y="-6" width="30" height="11" rx="5" fill="#e8503a"/><path d="M-10-6v11M-2-6v11M6-6v11" stroke="#f7f1e3" stroke-width="2"/></g></g>`;
+    return `<g><path d="M-4-12c-2 12 4 20 14 22 3 0 5-1 5-3 0-1.4-1-2-2.6-2.4C4 2.4 1-3 1-9z" fill="#e8503a"/><path d="M-1-11c0-3.4 2.4-5.6 5.4-6" fill="none" stroke="#4ecb71" stroke-width="2.6" stroke-linecap="round"/></g>`;
+  },
+  start(){
+    const P = players();
+    const SECONDS = 30;
+    let idx = 0; const results = [];
+    const intro = () => {
+      frame(this.name, `
+        <div class="rules">
+          <div class="rl"><span class="ri">${IC.panic(16)}</span><span>皿から飛び出す<b>おつまみをタップ</b>して叩け! ${SECONDS}秒で何点取れるか勝負。</span></div>
+          <div class="rl"><span class="ri">${IC.burst(16)}</span><span>枝豆10点・唐揚げ20点・刺身30点。連続ヒットで<b>コンボ加算</b>。</span></div>
+          <div class="rl"><span class="ri">${IC.chili(16)}</span><span><b>唐辛子は-20点</b>でコンボ消滅。時間が進むほど速くなる!</span></div>
+        </div>
+        ${turnBadge(P[idx], 'さんの番')}
+        <button class="big-btn" id="panic-go">スタート</button>`);
+      $('#panic-go').onclick = () => { SFX.tap(); play(); };
+    };
+    const play = () => {
+      const holes = Array.from({length: 9}, (_, i) => {
+        const x = 62 + (i % 3) * 118, y = 78 + Math.floor(i / 3) * 104;
+        return `<g class="panic-hole" data-i="${i}" style="cursor:pointer"><ellipse cx="${x}" cy="${y + 26}" rx="46" ry="14" fill="#171126"/><ellipse cx="${x}" cy="${y + 22}" rx="46" ry="14" fill="#33303e"/><g class="panic-item" transform="translate(${x},${y + 26}) scale(0)"></g><ellipse cx="${x}" cy="${y + 26}" rx="46" ry="12" fill="none" stroke="#55506b" stroke-width="2"/></g>`;
+      }).join('');
+      frame(this.name, `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <span style="font-weight:900">${esc(P[idx])} さんの番</span>
+          <span id="panic-combo" style="font-weight:900;color:var(--gold)"></span>
+          <span id="panic-score" style="font-weight:900;font-size:20px;color:var(--gold)">0点</span>
+          <span id="panic-time" style="font-weight:900;font-size:20px">${SECONDS}秒</span>
+        </div>
+        <div id="panic-msg" style="text-align:center;font-weight:900;margin-bottom:6px">おつまみを叩け!</div>
+        <svg id="panic-board" viewBox="0 0 360 360" style="width:100%;border-radius:16px;display:block;background:linear-gradient(180deg,#3a2440,#241a33)">${holes}</svg>`);
+      let score = 0, combo = 0, done = false;
+      const t0 = performance.now();
+      const state = Array.from({length: 9}, () => null);
+      const scoreEl = () => $('#panic-score');
+      const setScore = () => { const e = scoreEl(); if(e) e.textContent = score + '点'; const c = $('#panic-combo'); if(c) c.textContent = combo >= 2 ? combo + 'コンボ' : ''; };
+      const spawn = () => {
+        if(done) return;
+        const free = state.map((s, i) => s ? -1 : i).filter(i => i >= 0);
+        if(free.length){
+          const i = pick(free);
+          const r = Math.random();
+          const kind = r < .52 ? 'edamame' : r < .76 ? 'karaage' : r < .86 ? 'sashimi' : 'chili';
+          const elapsed = (performance.now() - t0) / 1000;
+          const life = Math.max(520, 1050 - elapsed * 16) * (kind === 'sashimi' ? 0.75 : 1);
+          state[i] = {kind};
+          const g = document.querySelector(`.panic-hole[data-i="${i}"] .panic-item`);
+          if(g){
+            const x = 62 + (i % 3) * 118, y = 78 + Math.floor(i / 3) * 104;
+            g.innerHTML = this.itemSVG(kind);
+            g.setAttribute('transform', `translate(${x},${y + 8}) scale(1)`);
+            g.style.transition = 'transform .12s';
+          }
+          later(() => {
+            if(state[i] && state[i].kind === kind){
+              state[i] = null;
+              const g2 = document.querySelector(`.panic-hole[data-i="${i}"] .panic-item`);
+              if(g2){ const x = 62 + (i % 3) * 118, y = 78 + Math.floor(i / 3) * 104; g2.setAttribute('transform', `translate(${x},${y + 26}) scale(0)`); }
+            }
+          }, life);
+        }
+        const elapsed = (performance.now() - t0) / 1000;
+        later(spawn, Math.max(300, 720 - elapsed * 12));
+      };
+      document.querySelectorAll('.panic-hole').forEach(h => {
+        h.addEventListener('click', () => {
+          if(done) return;
+          const i = Number(h.dataset.i);
+          const cur = state[i];
+          if(!cur) return;
+          state[i] = null;
+          const g = h.querySelector('.panic-item');
+          const x = 62 + (i % 3) * 118, y = 78 + Math.floor(i / 3) * 104;
+          if(g) g.setAttribute('transform', `translate(${x},${y + 26}) scale(0)`);
+          const msg = $('#panic-msg');
+          if(cur.kind === 'chili'){
+            score -= 20; combo = 0; SFX.buzzr(); buzz(30); flash('rgba(232,80,58,.45)');
+            if(msg) msg.textContent = '唐辛子! -20点';
+          } else {
+            const base = cur.kind === 'edamame' ? 10 : cur.kind === 'karaage' ? 20 : 30;
+            combo++;
+            const bonus = combo >= 3 ? (combo - 2) * 5 : 0;
+            score += base + bonus; SFX.ok(); buzz(12);
+            if(msg) msg.textContent = `+${base + bonus}点${bonus ? ' (コンボ+' + bonus + ')' : ''}`;
+          }
+          setScore();
+        });
+      });
+      const iv = setInterval(() => {
+        const remain = SECONDS - (performance.now() - t0) / 1000;
+        const te = $('#panic-time');
+        if(!te){ clearInterval(iv); return; }
+        te.textContent = Math.max(0, Math.ceil(remain)) + '秒';
+        if(remain <= 0){
+          done = true; clearInterval(iv);
+          SFX.go();
+          results.push({name: P[idx], total: score});
+          const msg = $('#panic-msg');
+          if(msg) msg.textContent = `終了! ${score}点`;
+          later(() => { idx++; idx < P.length ? intro() : finish(); }, 1600);
+        }
+      }, 100);
+      spawn();
+    };
+    const finish = () => {
+      const sorted = results.slice().sort((a, b) => b.total - a.total);
+      const worst = sorted[sorted.length - 1];
+      const best = sorted[0];
+      const medals = [IC.medal(18,1), IC.medal(18,2), IC.medal(18,3), IC.beer(18)];
+      frame(this.name, `<div class="rank-list" id="rk"></div>
+        <button class="big-btn" onclick="SFX.tap();openGame('panic')">もう一回</button>
+        <button class="big-btn ghost" onclick="SFX.tap();goHome()">メニューへ</button>`);
+      sorted.slice().reverse().forEach((r, i) => {
+        later(() => {
+          SFX.tick();
+          const rank = sorted.indexOf(r);
+          $('#rk').insertAdjacentHTML('afterbegin',
+            `<div class="row ${r.name===worst.name?'loser':''}"><span><span class="medal">${medals[Math.min(rank,3)]}</span>${avatarOf(r.name)} ${esc(r.name)}</span><span>${r.total} 点</span></div>`);
+        }, 350 * i);
+      });
+      later(() => announceResult({title:'おつまみパニック決着', body:`一番の食いしん坊は ${esc(best.name)} (${best.total}点)\n一番のんびりは ${esc(worst.name)} (${worst.total}点)`, losers:[worst.name], stamp:'叩', color:'#4ecb71', celebrate:true, sub:'唐辛子だけは避けて通れ。'}), 350 * sorted.length + 600);
+    };
+    intro();
+  }
+};

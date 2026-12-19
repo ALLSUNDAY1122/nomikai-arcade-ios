@@ -17,7 +17,7 @@ html_path = root / "nomikai-arcade.html"
 game_path = root / "extra-games.js"
 
 s = html_path.read_text(encoding="utf-8")
-if "GAMES.joren" in s and "GAMES.machigai" in s and "GAMES.okonomiyaki" in s and "GAMES.darts" in s:
+if "GAMES.joren" in s and "GAMES.machigai" in s and "GAMES.okonomiyaki" in s and "GAMES.darts" in s and "GAMES.panic" in s:
     print("patch-games: game already present, skipping")
     sys.exit(0)
 
@@ -46,15 +46,20 @@ darts_icon = (
     "<path d=\"M9 13 19 3\" stroke=\"#f7f1e3\" stroke-width=\"2\" stroke-linecap=\"round\"/>"
     "<path d=\"M19 3l2.5-.5L21 5zM17.5 4.5l2.5-.5-.5 2.5z\" fill=\"#4ecb71\"/>'),\n"
 )
+panic_icon = (
+    "  panic:(s=22)=>_w(s,'<path d=\"M13 3l6 6-3.4 3.4-6-6z\" fill=\"#c97e35\"/><path d=\"M11.5 8.5 4 16l2 2 7.5-7.5z\" fill=\"#8a5a34\"/>"
+    "<path d=\"M4 19c1.6-2.4 4-3.6 6.6-3.4-1 2.2-3 3.6-5.4 3.8z\" fill=\"#4ecb71\"/>"
+    "<path d=\"M17 15.5l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1z\" fill=\"#f2b33d\"/>'),\n"
+)
 search_icon = (
     "  search:(s=22)=>_w(s,'<circle cx=\"10.5\" cy=\"10.5\" r=\"6.5\" fill=\"none\" stroke=\"#f2b33d\" stroke-width=\"2\"/>"
     "<path d=\"M15.5 15.5 21 21\" stroke=\"#f2b33d\" stroke-width=\"2.4\" stroke-linecap=\"round\"/>"
     "<circle cx=\"10.5\" cy=\"9\" r=\"2.2\" fill=\"#e8503a\"/>"
     "<path d=\"M6.8 15c.8-2 2-3 3.7-3s2.9 1 3.7 3\" fill=\"none\" stroke=\"#e8503a\" stroke-width=\"1.6\" stroke-linecap=\"round\"/>'),\n"
 )
-rep("  eyeoff:(s=22)=>", search_icon + diff_icon + oko_icon + darts_icon + "  eyeoff:(s=22)=>")
-rep("'count30']", "'count30','joren','machigai','okonomiyaki','darts']")
-rep("スマホ1台で遊ぶ 19のミニゲーム", "スマホ1台で遊ぶ 23のミニゲーム")
+rep("  eyeoff:(s=22)=>", search_icon + diff_icon + oko_icon + darts_icon + panic_icon + "  eyeoff:(s=22)=>")
+rep("'count30']", "'count30','joren','machigai','okonomiyaki','darts','panic']")
+rep("スマホ1台で遊ぶ 19のミニゲーム", "スマホ1台で遊ぶ 24のミニゲーム")
 marker = "/* =============== 起動 =============== */"
 rep(marker, game_path.read_text(encoding="utf-8") + "\n" + marker)
 
@@ -104,6 +109,6 @@ rep("""          sayNums(k);
         startTimer();
       };""")
 
-assert "GAMES.joren" in s and "GAMES.machigai" in s and "GAMES.okonomiyaki" in s and "GAMES.darts" in s and "23のミニゲーム" in s
+assert "GAMES.joren" in s and "GAMES.machigai" in s and "GAMES.okonomiyaki" in s and "GAMES.darts" in s and "GAMES.panic" in s and "24のミニゲーム" in s
 html_path.write_text(s, encoding="utf-8")
 print("patch-games: applied")
