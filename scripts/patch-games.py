@@ -17,7 +17,7 @@ html_path = root / "nomikai-arcade.html"
 game_path = root / "extra-games.js"
 
 s = html_path.read_text(encoding="utf-8")
-if "GAMES.joren" in s and "GAMES.machigai" in s:
+if "GAMES.joren" in s and "GAMES.machigai" in s and "GAMES.okonomiyaki" in s:
     print("patch-games: game already present, skipping")
     sys.exit(0)
 
@@ -33,18 +33,24 @@ diff_icon = (
     "<circle cx=\"6.5\" cy=\"9\" r=\"1.8\" fill=\"#e8503a\"/><circle cx=\"16.5\" cy=\"13\" r=\"1.8\" fill=\"#e8503a\"/>"
     "<path d=\"M4.5 15h4M14.5 7h4\" stroke=\"#f7f1e3\" stroke-width=\"1.5\" stroke-linecap=\"round\"/>'),\n"
 )
+oko_icon = (
+    "  okonomiyaki:(s=22)=>_w(s,'<ellipse cx=\"12\" cy=\"13\" rx=\"9.5\" ry=\"6\" fill=\"#d99a4a\" stroke=\"#a86a2e\" stroke-width=\"1.2\"/>"
+    "<ellipse cx=\"12\" cy=\"11.5\" rx=\"9.5\" ry=\"6\" fill=\"#6b3a22\"/>"
+    "<path d=\"M4.5 10.5l2.5 1.8 2.5-1.8 2.5 1.8 2.5-1.8 2.5 1.8 2.5-1.8\" fill=\"none\" stroke=\"#f7f1e3\" stroke-width=\"1.6\" stroke-linecap=\"round\"/>"
+    "<g fill=\"#4a7a3a\"><circle cx=\"8\" cy=\"13\" r=\"1\"/><circle cx=\"14\" cy=\"14\" r=\"1\"/><circle cx=\"17\" cy=\"11\" r=\"1\"/></g>'),\n"
+)
 search_icon = (
     "  search:(s=22)=>_w(s,'<circle cx=\"10.5\" cy=\"10.5\" r=\"6.5\" fill=\"none\" stroke=\"#f2b33d\" stroke-width=\"2\"/>"
     "<path d=\"M15.5 15.5 21 21\" stroke=\"#f2b33d\" stroke-width=\"2.4\" stroke-linecap=\"round\"/>"
     "<circle cx=\"10.5\" cy=\"9\" r=\"2.2\" fill=\"#e8503a\"/>"
     "<path d=\"M6.8 15c.8-2 2-3 3.7-3s2.9 1 3.7 3\" fill=\"none\" stroke=\"#e8503a\" stroke-width=\"1.6\" stroke-linecap=\"round\"/>'),\n"
 )
-rep("  eyeoff:(s=22)=>", search_icon + diff_icon + "  eyeoff:(s=22)=>")
-rep("'count30']", "'count30','joren','machigai']")
-rep("スマホ1台で遊ぶ 19のミニゲーム", "スマホ1台で遊ぶ 21のミニゲーム")
+rep("  eyeoff:(s=22)=>", search_icon + diff_icon + oko_icon + "  eyeoff:(s=22)=>")
+rep("'count30']", "'count30','joren','machigai','okonomiyaki']")
+rep("スマホ1台で遊ぶ 19のミニゲーム", "スマホ1台で遊ぶ 22のミニゲーム")
 marker = "/* =============== 起動 =============== */"
 rep(marker, game_path.read_text(encoding="utf-8") + "\n" + marker)
 
-assert "GAMES.joren" in s and "GAMES.machigai" in s and "21のミニゲーム" in s
+assert "GAMES.joren" in s and "GAMES.machigai" in s and "GAMES.okonomiyaki" in s and "22のミニゲーム" in s
 html_path.write_text(s, encoding="utf-8")
 print("patch-games: applied")

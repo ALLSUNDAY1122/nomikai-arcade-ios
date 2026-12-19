@@ -338,3 +338,139 @@ GAMES.machigai = {
     intro();
   }
 };
+
+/* ---- 22. お好み焼き名人 ---- */
+GAMES.okonomiyaki = {
+  name:'お好み焼き名人', desc:'焼き加減の真ん中でひっくり返せ。中心に近いほど高得点', icon:IC.okonomiyaki(26), time:'約3分', np:'2〜4人', heat:2,
+  pancakeSVG(doneness, flipped, done, score){
+    const col = doneness < 35 ? '#f2e3c2' : doneness < 55 ? '#eec27a' : doneness < 78 ? '#d99a4a' : doneness < 92 ? '#a86a2e' : '#4a3220';
+    const edge = doneness < 55 ? '#e3cf9e' : doneness < 78 ? '#c07f36' : '#7a4a20';
+    let s = `<g class="oko-body" style="transform-origin:180px 150px">`;
+    s += `<ellipse cx="180" cy="158" rx="104" ry="30" fill="rgba(0,0,0,.35)"/>`;
+    s += `<ellipse cx="180" cy="148" rx="102" ry="34" fill="${edge}"/>`;
+    s += `<ellipse cx="180" cy="142" rx="102" ry="34" fill="${col}"/>`;
+    s += `<g fill="#c9853f" opacity=".55"><circle cx="130" cy="136" r="5"/><circle cx="205" cy="152" r="6"/><circle cx="168" cy="128" r="4"/><circle cx="232" cy="138" r="4.4"/><circle cx="118" cy="150" r="3.6"/></g>`;
+    if(doneness >= 92) s += `<g fill="#2a1c10" opacity=".7"><circle cx="150" cy="140" r="9"/><circle cx="205" cy="146" r="7"/><circle cx="178" cy="132" r="6"/></g>`;
+    if(done){
+      s += `<ellipse cx="180" cy="142" rx="96" ry="31" fill="#6b3a22" opacity=".88"/>`;
+      s += `<path d="M96 138l18 8 18-8 18 8 18-8 18 8 18-8 18 8 18-8" fill="none" stroke="#f7f1e3" stroke-width="4" stroke-linecap="round"/>`;
+      s += `<path d="M104 152l16 6 16-6 16 6 16-6 16 6 16-6 16 6" fill="none" stroke="#f7f1e3" stroke-width="3" stroke-linecap="round" opacity=".85"/>`;
+      s += `<g fill="#4a7a3a"><circle cx="140" cy="134" r="2.2"/><circle cx="196" cy="156" r="2.2"/><circle cx="222" cy="136" r="2"/><circle cx="162" cy="152" r="2"/><circle cx="118" cy="146" r="2"/></g>`;
+      s += `<g fill="#e8c9a0" opacity=".9"><path d="M150 126q6-4 12 0q-6 3-12 0z"/><path d="M200 130q6-4 12 0q-6 3-12 0z"/><path d="M172 160q6-4 12 0q-6 3-12 0z"/></g>`;
+    }
+    s += `</g>`;
+    return s;
+  },
+  start(){
+    const P = players();
+    const CAKES = 3;
+    const SPEEDS = [4500, 3800, 3200];
+    const ZONES = [20, 15, 11];
+    const CENTER = 62;
+    let idx = 0; const results = [];
+    const intro = () => {
+      frame(this.name, `
+        <div class="rules">
+          <div class="rl"><span class="ri">${IC.okonomiyaki(16)}</span><span>焼き加減ゲージが<b>金色ゾーンの真ん中</b>に来たらタップしてひっくり返せ!</span></div>
+          <div class="rl"><span class="ri">${IC.flame(16)}</span><span>両面焼いて1枚完成。真ん中に近いほど高得点、端まで行くと<b>焦げて0点</b>。</span></div>
+          <div class="rl"><span class="ri">${IC.burst(16)}</span><span>90点以上を連続すると<b>コンボ+20点</b>。1人3枚の合計勝負。</span></div>
+        </div>
+        ${turnBadge(P[idx], 'さんの番')}
+        <button class="big-btn" id="oko-go">鉄板にのせる</button>`);
+      $('#oko-go').onclick = () => { SFX.tap(); cake(0, 0, 0); };
+    };
+    const cake = (n, total, combo) => {
+      let side = 0, cakeScore = 0;
+      const zoneW = ZONES[n], speed = SPEEDS[n];
+      const render = (msg) => {
+        frame(this.name, `
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+            <span style="font-weight:900">${n + 1}枚目 / ${CAKES}枚</span>
+            <span style="font-weight:900">${side === 0 ? '表面' : '裏面'}</span>
+            <span style="font-weight:900;color:var(--gold)">${total + cakeScore}点</span>
+          </div>
+          <div id="oko-msg" style="text-align:center;font-weight:900;margin-bottom:6px">${msg}</div>
+          <svg viewBox="0 0 360 240" style="width:100%;border-radius:16px;display:block;background:linear-gradient(180deg,#241a33,#171126)">
+            <rect x="16" y="96" width="328" height="118" rx="16" fill="#33303e"/>
+            <rect x="16" y="96" width="328" height="118" rx="16" fill="none" stroke="#55506b" stroke-width="2"/>
+            <g id="oko-pan">${this.pancakeSVG(0, false, false, 0)}</g>
+          </svg>
+          <div style="position:relative;height:26px;border-radius:999px;background:linear-gradient(90deg,#f2e3c2,#eec27a 45%,#d99a4a 62%,#a86a2e 82%,#4a3220);margin:14px 0 6px">
+            <div style="position:absolute;left:${CENTER - zoneW / 2}%;width:${zoneW}%;top:-4px;height:34px;border:3px solid #f2b33d;border-radius:10px;background:rgba(242,179,61,.22)"></div>
+            <div id="oko-needle" style="position:absolute;left:0%;top:-6px;width:5px;height:38px;background:#fff;border-radius:3px;box-shadow:0 0 6px rgba(0,0,0,.6)"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--dim)"><span>生</span><span>ちょうどよい</span><span>焦げる</span></div>
+          <button class="big-btn" id="oko-flip" style="margin-top:12px">ひっくり返す!</button>`);
+      };
+      render(side === 0 ? '焼けてきたら真ん中で返せ!' : '裏面も真ん中で決めろ!');
+      let t0 = performance.now(), done = false;
+      const needle = () => $('#oko-needle');
+      const iv = setInterval(() => {
+        if(done || !needle()){ clearInterval(iv); return; }
+        const pos = Math.min((performance.now() - t0) / speed * 100, 100);
+        needle().style.left = `calc(${pos}% - 2px)`;
+        const pan = $('#oko-pan');
+        if(pan) pan.innerHTML = this.pancakeSVG(pos, side === 1, false, 0);
+        if(pos >= 100) flip(true);
+      }, 50);
+      const flip = (burnt) => {
+        if(done) return; done = true; clearInterval(iv);
+        const pos = burnt ? 100 : Math.min((performance.now() - t0) / speed * 100, 100);
+        let sc = burnt ? 0 : Math.max(0, Math.round(100 - Math.abs(pos - CENTER) * 3));
+        let bonus = 0;
+        if(sc >= 90){ combo++; if(combo >= 2) bonus = 20; } else combo = 0;
+        cakeScore += sc + bonus;
+        if(burnt){ SFX.buzzr(); buzz(30); } else if(sc >= 90){ SFX.ok(); buzz(30); } else { SFX.tap(); }
+        const pan = $('#oko-pan');
+        if(pan) pan.innerHTML = this.pancakeSVG(pos, side === 1, side === 1, sc);
+        const msg = $('#oko-msg');
+        if(msg) msg.textContent = burnt ? '焦げた…0点' : sc >= 95 ? `完璧! ${sc}点${bonus ? ' +コンボ20点' : ''}` : sc >= 90 ? `いい焼き加減! ${sc}点${bonus ? ' +コンボ20点' : ''}` : pos < CENTER ? `早い! ${sc}点` : `焼きすぎ! ${sc}点`;
+        const btn = $('#oko-flip');
+        if(btn) btn.disabled = true;
+        later(() => {
+          if(side === 0){ side = 1; cakeSide(); }
+          else {
+            const nt = total + cakeScore;
+            if(n < CAKES - 1) cake(n + 1, nt, combo);
+            else { results.push({name: P[idx], total: nt}); idx++; idx < P.length ? intro() : finish(); }
+          }
+        }, 1500);
+      };
+      const cakeSide = () => {
+        render('裏面も真ん中で決めろ!');
+        t0 = performance.now(); done = false;
+        const iv2 = setInterval(() => {
+          if(done || !needle()){ clearInterval(iv2); return; }
+          const pos = Math.min((performance.now() - t0) / speed * 100, 100);
+          needle().style.left = `calc(${pos}% - 2px)`;
+          const pan = $('#oko-pan');
+          if(pan) pan.innerHTML = this.pancakeSVG(pos, true, false, 0);
+          if(pos >= 100) flip(true);
+        }, 50);
+        const b2 = $('#oko-flip');
+        if(b2) b2.onclick = () => flip(false);
+      };
+      const b = $('#oko-flip');
+      if(b) b.onclick = () => flip(false);
+    };
+    const finish = () => {
+      const sorted = results.slice().sort((a, b) => b.total - a.total);
+      const worst = sorted[sorted.length - 1];
+      const best = sorted[0];
+      const medals = [IC.medal(18,1), IC.medal(18,2), IC.medal(18,3), IC.beer(18)];
+      frame(this.name, `<div class="rank-list" id="rk"></div>
+        <button class="big-btn" onclick="SFX.tap();openGame('okonomiyaki')">もう一回</button>
+        <button class="big-btn ghost" onclick="SFX.tap();goHome()">メニューへ</button>`);
+      sorted.slice().reverse().forEach((r, i) => {
+        later(() => {
+          SFX.tick();
+          const rank = sorted.indexOf(r);
+          $('#rk').insertAdjacentHTML('afterbegin',
+            `<div class="row ${r.name===worst.name?'loser':''}"><span><span class="medal">${medals[Math.min(rank,3)]}</span>${avatarOf(r.name)} ${esc(r.name)}</span><span>${r.total} 点</span></div>`);
+        }, 350 * i);
+      });
+      later(() => announceResult({title:'お好み焼き名人決定', body:`名人 ${esc(best.name)} (${best.total}点)\n一番焦がしたのは ${esc(worst.name)} (${worst.total}点)`, losers:[worst.name], stamp:'焼', color:'#d99a4a', celebrate:true, sub:'鉄板の前では集中が命。'}), 350 * sorted.length + 600);
+    };
+    intro();
+  }
+};
